@@ -14,12 +14,12 @@
 ![一手解構](https://img.shields.io/badge/新-arXiv_一手全文解構-D4910A)
 [![照見 Pulsar](https://img.shields.io/badge/照見_Pulsar-自動驅動-8B5CF6)](https://github.com/sou350121/Pulsar-KenVersion)
 
-`2026-11-30：481 篇方法文件` · `10 方法族` · `6 篇方法族綜述＋1 篇研究流程指南` · `7 張策略張力圖` · `每日排程更新`
+`2026-11-30 快照：482 篇方法文件` · `10 方法族` · `6 篇方法族綜述＋1 篇研究流程指南` · `7 張策略張力圖` · `每日排程更新`
 
 </div>
 
 > [!NOTE]
-> **閱讀入口與數量**：GitHub 為主要閱讀入口。2026-11-30 的 481 篇，指 `foundations/*/*.md` 中排除 `overview.md` 的方法文件；本次修補前的結構稽核掃描 569 份文件另含綜述、雷達及維護說明，不能混作方法數。歷史的 2026-10-20 快照為 378 篇。
+> **閱讀入口與數量**：GitHub 為主要閱讀入口。2026-11-30 快照的 482 篇，指 `foundations/*/*.md` 中排除 `overview.md` 的方法文件；本次修補前的結構稽核掃描 569 份文件另含綜述、雷達及維護說明，不能混作方法數。歷史的 2026-10-20 快照為 378 篇。
 >
 > **證據邊界**：文件存在、結構通過或回測數字相同，都不代表論斷已核實。先看頁內來源、版本與人工更正，再對照[已核驗勘誤與閱讀限制](cheat-sheet/evidence-notes.md)。更新排程、管線與故障排查見[維護說明](MAINTAINER.md)。
 
@@ -134,14 +134,14 @@
 
 詳見 [五軸速查](cheat-sheet/ontology.md) · 時間維度看 [兩年演進 timeline](cheat-sheet/timeline.md) · 溯源看 [祖先論文正典](cheat-sheet/seminal-canon.md)（本冊引文圖裡的開山之作：ARCH / EMH / LSTM / Fama-French / LOBSTER…，Crossref 機械統計）。
 
-## 📂 10 方法族地圖（481 篇方法文件；2026-11-30）
+## 📂 10 方法族地圖（482 篇方法文件；2026-11-30 快照）
 
 | 方法族 Zone | 頁數 | 焦點 |
 |---|--:|---|
 | [時序預測](foundations/time-series-forecasting/overview.md) `time-series-forecasting` | 99 | 預測基座/基礎模型 |
 | [因子挖掘](foundations/factor-mining/overview.md) `factor-mining` | 71 | Alpha 因子/擁擠度 |
 | [LLM 智能體](foundations/llm-agentic/overview.md) `llm-agentic` | 63 | 大模型/多智能體交易 |
-| [強化學習](foundations/reinforcement-learning/overview.md) `reinforcement-learning` | 51 | 執行/做市/組合 RL |
+| [強化學習](foundations/reinforcement-learning/overview.md) `reinforcement-learning` | 52 | 執行/做市/組合 RL |
 | [組合優化](foundations/portfolio-optimization/overview.md) `portfolio-optimization` | 59 | 配置/端到端優化 |
 | [市場微結構](foundations/market-microstructure/overview.md) `market-microstructure` | 51 | 訂單流/LOB/日內 |
 | [圖網絡](foundations/graph-networks/overview.md) `graph-networks` | 28 | 關係圖/動態圖 |
@@ -169,7 +169,7 @@
 
 ## 狀態（誠實）
 
-**v0.5 · 每日排程更新。** 2026-11-30 現有 481 篇方法文件（歷史 2026-10-20 快照為 378 篇）。結構稽核與來源／內容品質需分開查看；結構通過不代表所有來源正常或全文論斷均核實。內容是對公開論文的**二階分析**（多數已回鏈原文、約 1/4 帶被引數），另有由 arXiv／頂刊 OA 全文**一手解構**——是一張**強地圖**，不是逐頁核過原文的權威參考；未驗證細節標 `TBD`（設計特性，不假裝確定）。頂刊雷達／工程筆記層 2026-W30 剛上線（首週數據，長期價值看累積）。
+**v0.5 · 每日排程更新。** 2026-11-30 快照為 482 篇方法文件（歷史 2026-10-20 快照為 378 篇）。結構稽核與來源／內容品質需分開查看；結構通過不代表所有來源正常或全文論斷均核實。內容是對公開論文的**二階分析**（多數已回鏈原文、約 1/4 帶被引數），另有由 arXiv／頂刊 OA 全文**一手解構**——是一張**強地圖**，不是逐頁核過原文的權威參考；未驗證細節標 `TBD`（設計特性，不假裝確定）。頂刊雷達／工程筆記層 2026-W30 剛上線（首週數據，長期價值看累積）。
 
 <details>
 <summary><b>怎麼建的 · 版權</b></summary>
