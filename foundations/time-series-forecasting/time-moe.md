@@ -55,11 +55,15 @@ $$y_t = \sum_{i=1}^{k} G(x_t)_i \cdot E_i(x_t) + b, \quad \mathcal{L} = \text{Hu
 ## §4 · 代碼層
 | 項目 | 狀態 |
 |---|---|
-| Repo | TBD（導讀註明「论文及代码下载见星球」，未公開 GitHub） |
-| Checkpoint | TBD |
-| License | 未披露 |
-| 複現難度 | 高（需千卡集群預訓練 2.4B MoE，Router 負載均衡與 bf16 穩定性調參門檻高） |
-| 數據可得性 | Time-300B 未公開，僅學術基準集可獲取 |
+| Repo | [作者官方庫 Time-MoE/Time-MoE](https://github.com/Time-MoE/Time-MoE) |
+| Checkpoint | 官方庫記錄2024-10釋出base／large權重；未核實全部規模的權重可得性 |
+| License | 代碼庫標示Apache-2.0；各資料與權重的授權尚未逐項核對 |
+| 複現難度 | 從頭預訓練：[論文v1 §3.2.3與附錄B](https://arxiv.org/html/2409.16040v1)自報使用128 × NVIDIA A100-80G、BF16，這是作者實驗配置，不是最低硬體要求。使用已釋出base／large權重的推理、微調及績效複現需分開評估，本次未實測，亦未推定最低推理硬體 |
+| 數據可得性 | 官方庫記錄2024-10釋出Time-300B，並連至Hugging Face |
+
+**2026-11-30 可得性補核：** 表中Repo、Checkpoint、License及數據可得性四欄依[作者官方庫README的Updates/News、資料入口及代碼庫授權標示](https://github.com/Time-MoE/Time-MoE)；此來源註記不涵蓋複現難度或其他性能敘述。本次未下載或執行模型，未核資料／權重完整性及各自授權；base／large已釋出不能推出2.4B權重也已釋出。
+
+**2026-11-30 訓練配置補核：** 原頁估計「高（需千卡集群預訓練 2.4B MoE，Router 負載均衡與 bf16 穩定性調參門檻高）」保留為歷史記錄；其中「需千卡」是未核估計，不作現行硬體需求。上述128張配置依[論文v1 §3.2.3及附錄B Training Configuration](https://arxiv.org/html/2409.16040v1)，不是最低硬體證明；本次未重跑訓練。
 
 ## §5 · 評測 / Benchmark
 | 數據集/市場 | Metric | 前SOTA | 本方法 | Δ |
@@ -86,7 +90,7 @@ $$y_t = \sum_{i=1}^{k} G(x_t)_i \cdot E_i(x_t) + b, \quad \mathcal{L} = \text{Hu
 |---|---|---|---|
 | PatchTST / TimesNet | 密集架構 / 頻域重構 vs 稀疏 MoE 路由 | 是 | 學術基準成熟 |
 | iTransformer | 變量-時間轉置注意力 vs 逐點標記化+MoE | 是 | 學術基準成熟 |
-| Time-MoE | 稀疏激活解耦訓練容量與推理延遲 | TBD | 預訓練階段 |
+| Time-MoE | 稀疏激活解耦訓練容量與推理延遲 | [代碼／base、large權重](https://github.com/Time-MoE/Time-MoE) | 已釋出部分權重（2026-11-30核對） |
 
 **🎤 Interview Tip**
 - **正確答**：「Time-MoE 的本質是將 NLP 的 MoE 稀疏性遷移至連續時間序列，用路由機制解耦訓練容量與推理延遲。量化落地需解決金融數據的非平穩性、路由負載均衡與尾部風險過濾。」
@@ -94,6 +98,8 @@ $$y_t = \sum_{i=1}^{k} G(x_t)_i \cdot E_i(x_t) + b, \quad \mathcal{L} = \text{Hu
 
 **7.1 可證偽預測帶日期**
 若 2025-Q2 前無開源權重或金融實盤回測報告，其「跨周期泛化」主張將僅限於學術基準；若路由網絡在低頻金融數據上 Top-k 激活率 <15% 或負載均衡損失發散，則稀疏優勢失效。
+
+> **2026-11-30 補核（上段保留為歷史預測）：** [官方庫](https://github.com/Time-MoE/Time-MoE)已記錄2024-10釋出base／large權重。因此「無開源權重」不宜繼續當現況描述；這不證明金融實盤表現或跨周期泛化，也不處理上段其餘未實測條件。
 
 ## §8 · For the Reader
 - **因子研究員**：將其多分辨率輸出層作為動態因子組合網絡，替代傳統線性加權或靜態 IC 加權，但需嚴格樣本外切割與 ICIR 衰减監控。
