@@ -34,9 +34,16 @@
 python3.11 scripts/pulsar/local_index.py
 python3.11 scripts/pulsar/local_index.py --check
 python3.11 scripts/pulsar/local_index.py --query '交易成本 前瞻偏差'
+python3.11 scripts/pulsar/local_index.py --query '本地搜尋' --scope all
 ```
 
 沿用主機既有 `_local_memory_search.py` 的 BM25/CJK 引擎，無網路呼叫、模型下載或 API 付款。查詢的日期是倉庫快照日期，不是論文出版日期。索引與 manifest 不入 Git。
+
+查詢預設 `--scope content`：略過根目錄 README、MAINTAINER、AGENTS、ONBOARDING、CONTRIBUTING 的維運／導讀示例；研究工程 `deployment/` 仍可搜尋。`--scope all` 包含這些根文件。兩種範圍共用完整索引，不刪已發布文件。回傳沿用 JSON 列表與既有欄位，最多五筆，每筆來自不同文件。
+
+引擎先對全部命中按文件去重，再取最多五十份候選，使用既有標題加權。完整英文方法識別詞與文件首標題／檔名相符時優先，之後依引擎分數排列；這是檢索提示，不是文章或論文存在的證據。重建索引時，section 取真正的 Markdown 標題，跳過 ontology 註解與程式碼區塊。舊索引要經正常發布後重建，才會更新 section。
+
+離線規則測試：`python3.11 -m unittest discover -s scripts/pulsar -p test_search_relevance.py`。這些 fixture 不含主機引擎，不能代替主機上的六組實查與完整索引檢查。
 
 ## 最小驗證
 

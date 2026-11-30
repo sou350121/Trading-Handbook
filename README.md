@@ -14,14 +14,14 @@
 ![一手解構](https://img.shields.io/badge/新-arXiv_一手全文解構-D4910A)
 [![照見 Pulsar](https://img.shields.io/badge/照見_Pulsar-自動驅動-8B5CF6)](https://github.com/sou350121/Pulsar-KenVersion)
 
-`2026-10-20 快照：378 頁解構` · `10 方法族` · `6 深度綜述` · `12 頂刊雷達` · `一手來源解構` · `11 庫工程筆記` · `每日排程更新`
+`2026-11-30：481 篇方法文件` · `10 方法族` · `6 篇方法族綜述＋1 篇研究流程指南` · `7 張策略張力圖` · `每日排程更新`
 
 </div>
 
 > [!NOTE]
-> **2026-10 維護更新**：現役自動管線改用現有 **DeepSeek**，GitHub 為主要閱讀入口。本地索引採離線 BM25，不使用 OpenRouter。新增的完整收據、失敗回復與告警將區分完整成功、部分完成和失敗；索引抓回 14 筆漏收元資料不等於 14 篇解構均已完成。
+> **閱讀入口與數量**：GitHub 為主要閱讀入口。2026-11-30 的 481 篇，指 `foundations/*/*.md` 中排除 `overview.md` 的方法文件；本次修補前的結構稽核掃描 569 份文件另含綜述、雷達及維護說明，不能混作方法數。歷史的 2026-10-20 快照為 378 篇。
 >
-> **2026-07 內容架構**：新增**一手 arXiv 全文解構管線**（⚡ 論文直接抓全文自主解構，不再只吃二手導讀）＋ **6 篇深度綜述**（一篇看懂一整族）。每日排程更新、每週掃前沿。
+> **證據邊界**：文件存在、結構通過或回測數字相同，都不代表論斷已核實。先看頁內來源、版本與人工更正，再對照[已核驗勘誤與閱讀限制](cheat-sheet/evidence-notes.md)。更新排程、管線與故障排查見[維護說明](MAINTAINER.md)。
 
 ---
 
@@ -32,7 +32,7 @@
 > [!TIP]
 > **想在裡面找靈感？五條路——**
 > 1. 想吃透**一整族** → **🧭 深度綜述**：把幾十頁串成演進主線＋核心張力＋失效合集
-> 2. 要**策略角度** → **⚔️ 六個策略問題**：每個都是一場「誰持續付錢」的博弈
+> 2. 要**策略角度** → **⚔️ 七個策略問題**：每個都是一場「誰持續付錢」的博弈
 > 3. 查**某類方法** → **📂 10 區地圖**，每區 `⚡` = 最值得先讀
 > 4. 追**前沿** → **📡 三路雷達**：12 本頂刊 ＋ arXiv ＋ 從業者/NBER/Fed/BIS（`⚡` 命中自動一手全文解構）
 > 5. 要**工程實戰** → **🔧 GitHub 工程筆記**：11 個 quant 開源庫的坑→解法，論文不會告訴你的事
@@ -58,7 +58,7 @@
 |---|---|---|---|---|---|
 | **最擅長** | 最權威一手 | 可讀中文導讀 | 貼近實盤 | 真實參數/踩坑 | 系統化方法地圖 + 每日自動 |
 | **失效模式點破** | ⚠️ 自己讀出 | ❌ 只講亮點 | ⚠️ 偏正面 | ⚠️ 零散 | ✅ 每頁 §6 隱含假設 + 何時崩 |
-| **方法間系統對比** | ❌ 一篇篇看 | ❌ | ⚠️ 偏因子 | ❌ | ✅ 五軸 + 6 張力圖 + 6 綜述 |
+| **方法間系統對比** | ❌ 一篇篇看 | ❌ | ⚠️ 偏因子 | ❌ | ✅ 五軸 + 7 張力圖 + 6 方法族綜述 |
 | **一手 vs 二手** | ✅ 一手 | ❌ 二手摘要 | ⚠️ 混合 | ⚠️ 混雜 | ✅ 導讀 ＋ arXiv 一手全文解構 |
 | **更新頻率** | 實時但海量 | 不定期 | 月 / 季 | 實時但難搜 | 每日自動＋週度三路雷達＋工程層 |
 | **歷史可查 / grep** | ✅ arXiv | ❌ 90 天限流 | ❌ 難獲取 | ❌ 帖子易沉 | ✅ Git 永久 + 全文 grep |
@@ -80,9 +80,16 @@
 **④ 順著綜述的 reading path 進任意單頁**
 看一頁解構怎麼把方法拆成「架構 → 數學 → 數據 → 評測 → **失效模式** → 怎麼組合」。準備動手時再深入。
 
+## 從研究問題走到最小驗證
+
+1. **研究問題**：先用[五軸速查](cheat-sheet/ontology.md)限定資料、頻率與決策接口，再選一張[Crossing 張力圖](crossing/overview.md)。
+2. **方法比較**：沿張力圖的代表方法進[方法族目錄](foundations/overview.md)與單頁，對照 §5 評測條件、§6 失效假設及 §7 對手差異。
+3. **原文證據**：核對單頁的原文連結、版本與閱讀範圍，再查[勘誤與證據限制](cheat-sheet/evidence-notes.md)。只找到導讀或元資料時，保留未核實狀態。
+4. **最小驗證**：依[研究流程指南](guides/autoresearch-loop.md)先固定問題、基線、成本與樣本外判準，記下已試配置，再做一個能否定假說的小實驗。手冊中的績效不能代替這一步。
+
 ---
 
-## ⚔️ 六個策略問題（張力圖 · 靈感從這裡來）
+## ⚔️ 七個策略問題（張力圖 · 靈感從這裡來）
 
 每張張力圖不是「介紹兩類方法」，而是逼你回答一個真實的設計選擇——並點出**誰因為結構性理由持續付錢**。
 
@@ -94,6 +101,7 @@
 | [靜態關聯 vs 動態微觀流](crossing/static-graph-vs-dynamic-flow/overview.md) | 用**慢的關係圖**還是**快的訂單流**？圖定權重、流定時機的接縫在哪？ |
 | [兩步法 vs 聯合優化](crossing/predict-then-optimize-vs-end-to-end/overview.md) | 先預測再優化（模組可單測）還是端到端（全局最優但梯度塌縮）？ |
 | [人機協同 vs 全自動智能體](crossing/human-in-loop-vs-autonomous-agent/overview.md) | co-pilot 可問責 vs 全自治更快——護欄放哪、誰扛責？ |
+| [自動化搜索 vs 預註冊驗證](crossing/autoresearch-vs-preregistration/overview.md) | 搜索嘗試怎麼記帳，驗證資料與判準如何隔離？ |
 
 > 全部入口與代表方法見 [Crossing 總覽](crossing/overview.md)。
 
@@ -110,7 +118,7 @@
 | [組合優化全景](guides/portfolio-optimization.md) | 36 頁 | 護城河是把預測誤差關進籠子的工序，不是更準的預測 |
 | [市場微結構全景](guides/market-microstructure.md) | 28 頁 | 毫秒到日內：扣掉延遲與成本，這條 alpha 你來得及吃嗎 |
 
-> 索引與讀法見 [深度綜述總覽](guides/overview.md)。
+> 以上六篇是方法族綜述；第七篇[自動化研究迴圈建造指南](guides/autoresearch-loop.md)討論研究流程，涵蓋試驗記帳與驗證隔離。索引與讀法見[指南總覽](guides/overview.md)。底盤頁數保留各篇撰寫時的範圍，不代表已納入其後所有新頁；論斷仍須回原文核對。
 
 ## 五軸本體論（手冊的靈魂）
 
@@ -126,22 +134,22 @@
 
 詳見 [五軸速查](cheat-sheet/ontology.md) · 時間維度看 [兩年演進 timeline](cheat-sheet/timeline.md) · 溯源看 [祖先論文正典](cheat-sheet/seminal-canon.md)（本冊引文圖裡的開山之作：ARCH / EMH / LSTM / Fama-French / LOBSTER…，Crossref 機械統計）。
 
-## 📂 10 方法族地圖（378 頁；2026-10-20 快照）
+## 📂 10 方法族地圖（481 篇方法文件；2026-11-30）
 
 | 方法族 Zone | 頁數 | 焦點 |
 |---|--:|---|
-| [時序預測](foundations/time-series-forecasting/overview.md) `time-series-forecasting` | 88 | 預測基座/基礎模型 |
-| [因子挖掘](foundations/factor-mining/overview.md) `factor-mining` | 62 | Alpha 因子/擁擠度 |
-| [LLM 智能體](foundations/llm-agentic/overview.md) `llm-agentic` | 51 | 大模型/多智能體交易 |
-| [強化學習](foundations/reinforcement-learning/overview.md) `reinforcement-learning` | 43 | 執行/做市/組合 RL |
-| [組合優化](foundations/portfolio-optimization/overview.md) `portfolio-optimization` | 38 | 配置/端到端優化 |
-| [市場微結構](foundations/market-microstructure/overview.md) `market-microstructure` | 33 | 訂單流/LOB/日內 |
-| [圖網絡](foundations/graph-networks/overview.md) `graph-networks` | 25 | 關係圖/動態圖 |
-| [評測基準](foundations/evaluation-benchmarks/overview.md) `evaluation-benchmarks` | 21 | 基準/打假/穩健性 |
+| [時序預測](foundations/time-series-forecasting/overview.md) `time-series-forecasting` | 99 | 預測基座/基礎模型 |
+| [因子挖掘](foundations/factor-mining/overview.md) `factor-mining` | 71 | Alpha 因子/擁擠度 |
+| [LLM 智能體](foundations/llm-agentic/overview.md) `llm-agentic` | 63 | 大模型/多智能體交易 |
+| [強化學習](foundations/reinforcement-learning/overview.md) `reinforcement-learning` | 51 | 執行/做市/組合 RL |
+| [組合優化](foundations/portfolio-optimization/overview.md) `portfolio-optimization` | 59 | 配置/端到端優化 |
+| [市場微結構](foundations/market-microstructure/overview.md) `market-microstructure` | 51 | 訂單流/LOB/日內 |
+| [圖網絡](foundations/graph-networks/overview.md) `graph-networks` | 28 | 關係圖/動態圖 |
+| [評測基準](foundations/evaluation-benchmarks/overview.md) `evaluation-benchmarks` | 40 | 基準/打假/穩健性 |
 | [因果結構](foundations/causal-structural/overview.md) `causal-structural` | 10 | 機制/regime/定價 |
-| [數據生成](foundations/data-generation-augmentation/overview.md) `data-generation-augmentation` | 7 | 合成/增強/模擬 |
+| [數據生成](foundations/data-generation-augmentation/overview.md) `data-generation-augmentation` | 9 | 合成/增強/模擬 |
 
-> zone 按**方法族**切；跨族的比較由五軸 + tags 承載，在上面的張力圖撈出。
+> 各族按現有方法檔案計數；overview 的 registry 列也可能包含未成頁條目或同頁的不同來源，不能直接相加作方法文件數。zone 按**方法族**切；跨族比較由五軸 + tags 承載，在上面的張力圖撈出。
 
 ## 📡 三路雷達（多源前瞻情報）
 
@@ -155,37 +163,18 @@
 
 [GitHub 工程經驗筆記](deployment/github_engineering_notes.md) — **11 個核心 quant 開源庫**（qlib / FinRL / vectorbt / nautilus_trader / LEAN / backtesting.py / pysystemtrade / freqtrade / hummingbot / ML4T / OpenBB）的高互動 issues，蒸餾成「坑 → 解法」，逐條帶原 issue 連結可追溯，每週增量。方法為什麼崩看 [綜述](guides/overview.md)；**工程**為什麼崩看這裡。
 
-## ⏱ 自動更新（北京時間）
+## 更新與維護
 
-| 內容 | 時間 | 去哪看 |
-|---|---|---|
-| QuantML 語料增量同步 | 每日 21:00 | [foundations/](foundations/overview.md) |
-| 頂刊 ＋ arXiv ＋ 從業者/機構三路雷達 | 每週六 15:00 | [radar/](radar/overview.md) |
-| GitHub 工程經驗筆記（增量追加） | 每週六 15:00 | [deployment/](deployment/github_engineering_notes.md) |
-| ⚡ 命中 → 一手全文解構（arXiv＋頂刊 OA） | 隨週度雷達 | foundations/ |
-| 自愈 watchdog | 每日 09:00，另於每小時 15／30／45 分檢查；21:30 預留補跑 | — |
-
-## ⚙️ 背後的系統：照見 Pulsar
-
-每日內容由 [照見 Pulsar](https://github.com/sou350121/Pulsar-KenVersion) 自動驅動——**機械保障先行，LLM 判斷斷後**：
-
-- **機械閘門**：`handbook_audit` 檢查連結、導覽與私有原文是否誤入 Git；其中部分是硬閘、部分是警告。新文章另過結構、來源類型及百分比／小數支持檢查；機械檢查不能保證指標語義或全部論斷正確。
-- **自愈**：以輸入、產物、完整收據與推送回讀共同判斷工作；失敗保留待處理記錄，重試有上限，超限需查看 GitHub Issues。
-- **分工**：現役分類與寫作使用 **DeepSeek**；舊 Opus／qwen 是歷史建置分工。取得摘要不得標成已讀全文；新文不通過品質閘則留退稿。
-- 同一個 Pulsar 也驅動 [VLA](https://github.com/sou350121/VLA-Handbook) / [Spatial](https://github.com/sou350121/Spatial-Intelligence-Handbook) / [Physics](https://github.com/sou350121/Physics-Controllable-Generation-Handbook) 三本姊妹手冊。
+內容由[照見 Pulsar](https://github.com/sou350121/Pulsar-KenVersion)驅動，每日同步語料、每週更新雷達與工程筆記。候選未通過來源與內容檢查時不應視為完成解構；排程不等於每次來源均成功。維護入口見[MAINTAINER](MAINTAINER.md)。
 
 ## 狀態（誠實）
 
-**v0.5 · 每日排程更新。** 2026-10-20 快照為 378 頁、結構稽核與來源／內容品質需分開查看；結構通過不代表所有來源正常或全文論斷均核實。內容是對公開論文的**二階分析**（多數已回鏈原文、約 1/4 帶被引數），另有由 arXiv／頂刊 OA 全文**一手解構**——是一張**強地圖**，不是逐頁核過原文的權威參考；未驗證細節標 `TBD`（設計特性，不假裝確定）。頂刊雷達／工程筆記層 2026-W30 剛上線（首週數據，長期價值看累積）。
+**v0.5 · 每日排程更新。** 2026-11-30 現有 481 篇方法文件（歷史 2026-10-20 快照為 378 篇）。結構稽核與來源／內容品質需分開查看；結構通過不代表所有來源正常或全文論斷均核實。內容是對公開論文的**二階分析**（多數已回鏈原文、約 1/4 帶被引數），另有由 arXiv／頂刊 OA 全文**一手解構**——是一張**強地圖**，不是逐頁核過原文的權威參考；未驗證細節標 `TBD`（設計特性，不假裝確定）。頂刊雷達／工程筆記層 2026-W30 剛上線（首週數據，長期價值看累積）。
 
 <details>
 <summary><b>怎麼建的 · 版權</b></summary>
 
-```
-QuantML 語料：enumerate → fetch(allorigins) → Pass A(DeepSeek 分類) → Pass B(DeepSeek 寫頁)
-arXiv 一手：radar ⚡ → 抓全文(ar5iv/PDF) → 同一套 Pass A/B → 全頁數字接地審計
-→ 新文品質閘 + handbook_audit → GitHub 推送回讀 → 已提交內容本地索引
-```
+來源涵蓋 QuantML 導讀與可讀的 arXiv／頂刊開放全文；每頁應標示實際閱讀範圍。建置與發布檢查見[維護說明](MAINTAINER.md)。
 
 - 抓來的原文正文（版權屬原作者 / QuantML）**不入庫**（`data/raw`、`data/distill` 已 gitignore）；庫內只有解構頁與公開元數據。
 </details>
@@ -205,6 +194,4 @@ arXiv 一手：radar ⚡ → 抓全文(ar5iv/PDF) → 同一套 Pass A/B → 全
 
 ## 本地搜尋（主機端）
 
-`python3.11 scripts/pulsar/local_index.py --query "交易成本 前瞻偏差"`
-
-索引只讀取已提交 Markdown，草稿、原始正文與憑證不納入。`--check` 會檢查完整性、時效及對應 commit；安裝與故障排查見 [維護說明](MAINTAINER.md)。
+本地離線搜尋只收已提交 Markdown。使用方式、索引檢查與故障排查見[維護說明](MAINTAINER.md)。

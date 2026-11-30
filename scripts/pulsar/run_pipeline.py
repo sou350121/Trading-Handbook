@@ -227,27 +227,38 @@ def pending():
         raise RuntimeError('content_backlog_remaining')
 
 
-def validate_outputs(paths, base='HEAD'):
+def validate_outputs(paths, base='HEAD', revision=None):
     import distill_pass_b as pb
     from _content_gate import validate_page
+    from _fact_review import verify_review
+    targets = [p for p in paths if p.startswith('foundations/') and p.endswith('.md')
+               and not p.endswith('/overview.md')]
+    if not targets:
+        return
     existing = set(git('ls-tree', '-r', '--name-only', '-z', base).split('\0'))
+    if any(path in existing for path in targets):
+        raise RuntimeError('existing_article_changed_requires_review')
     records = {}
     for record in (ROOT / 'data/distill').glob('*.json'):
-        d = json.loads(record.read_text())
+        encoded = record.read_bytes()
+        d = json.loads(encoded, object_pairs_hook=pb.unique_json_object)
         if d.get('zone'):
-            records['foundations/' + d['zone'] + '/' + pb.slugify(d) + '.md'] = d
-    for path in paths:
-        if not path.startswith('foundations/') or not path.endswith('.md') or path.endswith('/overview.md') or path == 'foundations/overview.md':
-            continue
-        if path in existing:
-            raise RuntimeError('existing_article_changed_requires_review')
-        d = records.get(path)
-        if not d:
-            raise RuntimeError('new_article_metadata_missing')
-        raws = list((ROOT / 'data/raw').glob(str(d['msgid']) + '_*.json'))
-        if not raws:
-            raise RuntimeError('new_article_source_missing')
-        validate_page((ROOT / path).read_text(), json.loads(raws[0].read_text()), d)
+            name = 'foundations/' + d['zone'] + '/' + pb.slugify(d) + '.md'
+            records.setdefault(name, []).append((d, (record, encoded)))
+    for path in targets:
+        matches = records.get(path, [])
+        if len(matches) != 1:
+            raise RuntimeError('new_article_metadata_missing' if not matches else 'new_article_metadata_ambiguous')
+        d, metadata = matches[0]
+        source_path = pb.select_source(d, ROOT / 'data/raw')
+        source = (source_path, source_path.read_bytes())
+        raw = pb.source_record(d, source[1], source_path)
+        fingerprint = pb.input_fingerprint(metadata, source)
+        # Git blob reads avoid checkout newline conversion and staged filters.
+        draft = ((ROOT / path).read_bytes() if revision is None
+                 else git('show', revision + ':' + path).encode('utf-8'))
+        verify_review(ROOT / 'data/health/pass-b-fact-reviews', str(d['msgid']), fingerprint, draft)
+        validate_page(draft.decode('utf-8'), raw, d)
 
 
 def _archival_research_covered(rows):
@@ -416,6 +427,7 @@ def complete_publication(receipt, job):
     if read_pending() != receipt:
         raise RuntimeError('pending_publication_receipt_changed')
     verify_pending(receipt, job)
+    validate_outputs(receipt['paths'], base=receipt['base'], revision=receipt['head'])
     remote = fetch_main()
     if remote == receipt['base']:
         # Pin the refspec to the authorized object; never push other local refs.
@@ -462,7 +474,7 @@ def process(job, publish=False, days=8, sources_only=False, allow_verified_parti
                 except RuntimeError:
                     if 'content_backlog_remaining' not in incomplete:
                         raise
-            validate_outputs(receipt['paths'], base=receipt['base'])
+            validate_outputs(receipt['paths'], base=receipt['base'], revision=receipt['head'])
             execute([PYTHON, 'scripts/handbook_audit.py'])
             complete_publication(receipt, job)
             return incomplete
@@ -546,16 +558,20 @@ def process(job, publish=False, days=8, sources_only=False, allow_verified_parti
                 incomplete.append('content_backlog_remaining')
                 if not allow_verified_partial:
                     raise
+    new_pages = new_dissection_paths()
     if not sources_only:
-        new_pages = new_dissection_paths()
-        if new_pages:
-            execute([PYTHON, 'scripts/add_fingerprint.py', '--paths', *new_pages])
-            step('fix_github_render.py', *new_pages)
         for name in ['gen_overviews.py', 'gen_nav.py', 'export_corpus_meta.py']:
             execute([PYTHON, 'scripts/' + name])
-    markdown_outputs = [p for p in dirty_paths() if p.endswith('.md') and allowed(p)]
+    # Method pages already contain the final reviewed formatting. Historical
+    # articles are also protected from incidental link rewrites.
+    markdown_outputs = [p for p in dirty_paths() if p.endswith('.md') and allowed(p)
+                        and (not p.startswith('foundations/') or p.endswith('/overview.md'))]
     if markdown_outputs:
         step('github_links.py', '--paths', *markdown_outputs)
+    if new_pages:
+        from _page_format import check_final_format
+        check_final_format(ROOT, new_pages)
+        validate_outputs(new_pages)
     execute([PYTHON, 'scripts/handbook_audit.py'])
     if publish:
         publication_branch()
@@ -571,6 +587,7 @@ def process(job, publish=False, days=8, sources_only=False, allow_verified_parti
             staged = sorted(p for p in git('diff', '--cached', '--name-only', '-z').split('\0') if p)
             if staged != paths or git('diff', '--name-only', '-z'):
                 raise RuntimeError('staged_scope_violation')
+            validate_outputs(paths, base=base, revision='')
             env = {'GIT_AUTHOR_NAME': 'Pulsar Bot', 'GIT_AUTHOR_EMAIL': 'noreply@users.noreply.github.com',
                    'GIT_COMMITTER_NAME': 'Pulsar Bot', 'GIT_COMMITTER_EMAIL': 'noreply@users.noreply.github.com'}
             os.environ.update(env)

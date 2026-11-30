@@ -11,6 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _qwen import ask
 from _content_gate import validate_page, HTML_TEXT_VERSION
 from _fact_review import review_page, save_review, FactReviewRejected
+from _page_format import format_page
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RAW = ROOT/"data"/"raw"; DIS = ROOT/"data"/"distill"
@@ -182,6 +183,42 @@ _attempt_lock = threading.Lock()
 def output_path(d):
     return ROOT/"foundations"/d["zone"]/f"{slugify(d)}.md"
 
+
+def select_source(d, directory=None):
+    """Keep legacy single-item caches, but never guess among wildcard matches."""
+    directory = RAW if directory is None else directory
+    msgid = str(d['msgid'])
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}', msgid):
+        raise ValueError('source_identity_invalid')
+    itemidx = d.get('itemidx')
+    if itemidx is not None:
+        if not re.fullmatch(r'[1-9][0-9]*', str(itemidx)):
+            raise ValueError('source_identity_invalid')
+        candidates = [directory / (msgid + '_' + str(itemidx) + '.json')]
+        candidates = [p for p in candidates if p.exists()]
+    else:
+        candidates = sorted(directory.glob(msgid + '_*.json'))
+    if len(candidates) != 1:
+        raise ValueError('new_article_source_missing' if not candidates else 'new_article_source_ambiguous')
+    path = candidates[0]
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('new_article_source_invalid')
+    suffix = path.stem[len(msgid) + 1:]
+    if not re.fullmatch(r'[1-9][0-9]*', suffix):
+        raise ValueError('source_identity_invalid')
+    return path
+
+
+def source_record(d, data, path):
+    raw = json.loads(data, object_pairs_hook=unique_json_object)
+    if (not isinstance(raw, dict)
+            or ('msgid' in raw and str(raw['msgid']) != str(d['msgid']))
+            or ('itemidx' in raw and str(raw['itemidx']) != path.stem.rsplit('_', 1)[1])
+            or ('url' in raw and raw['url'] != d.get('url'))):
+        raise ValueError('new_article_source_identity_mismatch')
+    return raw
+
+
 def input_fingerprint(metadata, source):
     digest = hashlib.sha256()
     for path, data in (metadata, source):
@@ -338,21 +375,23 @@ def do_one(d, metadata=None, source=None):
         out = output_path(d)
         if out.exists():
             with _lock:_n["skip"]+=1; return
-        if source is None:
-            candidates = sorted(RAW.glob(f"{d['msgid']}_*.json"))
-            source = candidates[0] if candidates else None
-        if source is None:
-            with _lock:_n["skip"]+=1; return
+        selected = select_source(d)
+        if source is not None and source != selected:
+            raise ValueError("new_article_source_identity_mismatch")
+        source = selected
         if metadata is None:
             for path in sorted(DIS.glob("*.json")):
                 candidate = (path, path.read_bytes())
-                if json.loads(candidate[1]) == d:
+                if json.loads(candidate[1], object_pairs_hook=unique_json_object) == d:
+                    if metadata is not None:
+                        raise ValueError("new_article_metadata_ambiguous")
                     metadata = candidate
-                    break
             if metadata is None:
                 raise ValueError("metadata_not_found")
+        if json.loads(metadata[1], object_pairs_hook=unique_json_object) != d:
+            raise ValueError("new_article_metadata_mismatch")
         source = (source, source.read_bytes())
-        raw = json.loads(source[1])
+        raw = source_record(d, source[1], source[0])
         fingerprint = input_fingerprint(metadata, source)
         record_attempt(d, fingerprint)
         repair_model = os.environ.get("TRADING_DEEPSEEK_REPAIR_MODEL", "").strip()
@@ -376,9 +415,9 @@ def do_one(d, metadata=None, source=None):
                 if md.startswith("```"):
                     md = md.split("\n", 1)[1].rsplit("```", 1)[0].strip()
             try:
+                md = format_page(md, out)
                 validate_page(md, raw, d)
-                if not resumed:
-                    save_draft_checkpoint(checkpoint, fingerprint, md)
+                save_draft_checkpoint(checkpoint, fingerprint, md)
                 review_options = {"caller": selected_ask} if repairing else {}
                 review = review_page(md, raw, d, **review_options)
                 save_review(ROOT / "data/health/pass-b-fact-reviews", str(d["msgid"]),
@@ -407,8 +446,8 @@ def do_one(d, metadata=None, source=None):
                     + json.dumps(prior, ensure_ascii=False))
         out.parent.mkdir(parents=True, exist_ok=True)
         try:
-            with out.open("x") as stream:
-                stream.write(md)
+            with out.open("xb") as stream:
+                stream.write(md.encode("utf-8"))
         except FileExistsError:
             with _lock:_n["skip"]+=1; return
         checkpoint.unlink(missing_ok=True)
@@ -430,21 +469,26 @@ def main():
     ds=[]
     for f in DIS.glob("*.json"):
         metadata = (f, f.read_bytes())
-        ds.append((json.loads(metadata[1]), metadata))
+        ds.append((json.loads(metadata[1], object_pairs_hook=unique_json_object), metadata))
     sel=[(d, meta) for d, meta in ds if d.get("page_worthy") and d.get("rating") in ("⚡","🔧") and not d.get("dup_of")]
     if args.only_pos: sel=[(d, meta) for d, meta in ds if d["pos"]==args.only_pos]
     sel.sort(key=lambda item:-item[0]["pos"])
     if args.shard:
         i,m=(int(x) for x in args.shard.split("/")); sel=sel[i::m]
+    paths = {}
+    for d, metadata in ds:
+        if d.get("zone"):
+            paths.setdefault(output_path(d), []).append(metadata[0])
     ledger = load_attempts()
     pending = []
     for d, metadata in sel:
         try:
             if output_path(d).exists():
                 continue
-            candidates = sorted(RAW.glob(f"{d['msgid']}_*.json"))
-            source = candidates[0] if candidates else None
-            fingerprint = input_fingerprint(metadata, (source, source.read_bytes())) if source else None
+            if len(paths[output_path(d)]) != 1:
+                raise ValueError("new_article_metadata_ambiguous")
+            source = select_source(d)
+            fingerprint = input_fingerprint(metadata, (source, source.read_bytes()))
         except Exception as e:
             with _lock:
                 _n["fail"]+=1

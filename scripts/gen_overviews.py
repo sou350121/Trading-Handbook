@@ -44,7 +44,7 @@ def main():
                 target = page.resolve()
                 if target != overview_target:
                     linked_pages.add(target)
-                    label = f"[{name}]({slugn})"
+                    label = f"[{name}]({slugn}.md)"
             rows.append(f"| {label} | {d.get('rating','')} | {src_str(d)} | {d.get('tldr','')[:48]} |")
         page_counts[slug] = len(linked_pages)
         table = ("\n".join(rows) if rows else "| _（待 Pass A 填充）_ | | | |")
@@ -64,7 +64,7 @@ def main():
 """
         overview.write_text(md, encoding="utf-8")
     # foundations index with counts
-    lines = [f"- [{z['name']}](/foundations/{slug}/overview) — {len(by.get(slug,[]))} 篇"
+    lines = [f"- [{z['name']}]({slug}/overview.md) — {len(by.get(slug,[]))} 篇"
              for slug,z in ZONES.items()]
     (ROOT/"foundations"/"overview.md").write_text("# Foundations\n\n按方法族組織的解構區。\n\n"+"\n".join(lines)+"\n", encoding="utf-8")
     # report

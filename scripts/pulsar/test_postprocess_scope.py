@@ -19,7 +19,8 @@ def scope_namespace(paths, tracked, times=(0, 0)):
     ns = {'ALLOWED': ('foundations/', 'guides/', 'radar/'), 'SINGLES': set(),
           'git': lambda *a: '\0'.join(tracked), 'dirty_paths': lambda: paths,
           'execute': lambda command, *a, **kw: calls.append(command),
-          'pending': lambda: None, 'PYTHON': 'python',
+          'pending': lambda: None, 'PYTHON': 'python', 'ROOT': BASE,
+          'validate_outputs': lambda *a, **kw: None,
           'weekly_arxiv_batch': lambda: ['2611.12345'],
           'time': SimpleNamespace(monotonic=iter(times).__next__)}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(SOURCE), 'exec'), ns)
@@ -39,11 +40,15 @@ class ScopeTests(unittest.TestCase):
 
     def test_actual_process_passes_only_new_paths(self):
         ns, calls = scope_namespace(['foundations/a/old.md', 'foundations/a/new.md', 'foundations/a/overview.md'], ['foundations/a/old.md'])
-        ns['process']('weekly')
+        with patch('_page_format.check_final_format') as check:
+            ns['process']('weekly')
+        check.assert_called_once_with(BASE, ['foundations/a/new.md'])
         fmt = [c for c in calls if 'scripts/pulsar/fix_github_render.py' in c]
         fp = [c for c in calls if 'scripts/add_fingerprint.py' in c]
-        self.assertEqual(fmt, [['python', 'scripts/pulsar/fix_github_render.py', 'foundations/a/new.md']])
-        self.assertEqual(fp, [['python', 'scripts/add_fingerprint.py', '--paths', 'foundations/a/new.md']])
+        self.assertEqual(fmt, [])
+        self.assertEqual(fp, [])
+        links = [c for c in calls if 'scripts/pulsar/github_links.py' in c]
+        self.assertEqual(links, [['python', 'scripts/pulsar/github_links.py', '--paths', 'foundations/a/overview.md']])
 
     def test_no_paths_still_generates_summaries_and_index(self):
         ns, calls = scope_namespace([], [])

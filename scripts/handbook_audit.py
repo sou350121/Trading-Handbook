@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trading-Handbook quality gate / audit.
 
-Pre-push (and future-cron) gate for the Mintlify repo. Runs 8 checks and exits
+Pre-push (and future-cron) gate for GitHub readers and legacy docs.json nav. Runs checks and exits
 nonzero if any HARD failure is found. HARD = broken links, docs.json nav
 integrity, data-leak guard. Everything else is a warning.
 
@@ -72,11 +72,12 @@ def all_content_files():
 
 
 def resolve_target(src_file, target):
-    """Resolve a markdown link target to an on-disk file path, or None.
+    """Resolve a legacy site route for conversion to a GitHub file link, or None.
 
     Handles: root-relative (/foo/bar), relative (../x, ./x, x), the Mintlify
     no-extension convention (try .md / .mdx and index files), and trailing
     #anchor / ?query fragments which are stripped before resolution.
+    This permissive resolver is used by github_links.py, not the reader-link gate.
     """
     # Strip anchor and query.
     target = target.split("#", 1)[0].split("?", 1)[0]
@@ -105,8 +106,24 @@ def resolve_target(src_file, target):
     return None
 
 
+def resolve_github_target(src_file, target):
+    """Resolve the literal relative file/directory a GitHub reader can open.
+
+    Do not infer .md, .mdx or overview/index pages. A repository-root site route
+    (/foundations/...) points at the host root on GitHub and is not a file link.
+    Anchor existence and external HTTP availability are outside this check.
+    """
+    target = target.split("#", 1)[0].split("?", 1)[0]
+    if not target:
+        return "anchor-only"
+    if target.startswith("/"):
+        return None
+    base = src_file.parent / target
+    return base if base.is_file() or base.is_dir() else None
+
+
 def check_broken_links(files):
-    """CHECK 1 (hard): markdown relative links that resolve to no file."""
+    """CHECK 1 (hard): literal GitHub Markdown file/directory destinations."""
     broken = []
     for f in files:
         try:
@@ -120,7 +137,7 @@ def check_broken_links(files):
                 continue
             if target.startswith("#"):
                 continue
-            resolved = resolve_target(f, target)
+            resolved = resolve_github_target(f, target)
             if resolved is None:
                 broken.append((rel(f), target))
     return broken
@@ -320,7 +337,7 @@ def main():
         else:
             out("[ ok ] {0} ({1})".format(label, tag))
 
-    report("1. broken internal links", broken, True,
+    report("1. broken GitHub internal links", broken, True,
            fmt=lambda t: "{0}  ->  {1}".format(t[0], t[1]))
     report("2. docs.json nav integrity", nav_missing, True)
     report("3. orphan pages", orphans, False)

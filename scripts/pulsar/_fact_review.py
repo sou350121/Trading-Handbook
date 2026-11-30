@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 
 
@@ -103,3 +104,34 @@ def save_review(directory, msgid, fingerprint, md, review):
         os.replace(temporary, directory / (msgid + '-' + digest + '.json'))
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def verify_review(directory, msgid, fingerprint, draft):
+    """Require a strict successful receipt for these exact final UTF-8 bytes."""
+    if not isinstance(msgid, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}', msgid):
+        raise ValueError('fact_review_identity_invalid')
+    digest = hashlib.sha256(draft).hexdigest()
+    path = Path(directory) / (msgid + '-' + digest + '.json')
+    try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 100_000:
+            raise ValueError('fact_review_receipt_invalid')
+        with os.fdopen(os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)), 'rb') as stream:
+            opened = os.fstat(stream.fileno())
+            if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
+                raise ValueError('fact_review_receipt_changed')
+            encoded = stream.read(100_001)
+        if len(encoded) > 100_000:
+            raise ValueError('fact_review_receipt_invalid')
+        record = json.loads(encoded, object_pairs_hook=_unique)
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise ValueError('fact_review_receipt_missing_or_invalid') from None
+    if (not isinstance(record, dict)
+            or set(record) != {'version', 'input_fingerprint', 'draft_sha256', 'review'}
+            or type(record['version']) is not int or record['version'] != 1
+            or record['input_fingerprint'] != fingerprint or record['draft_sha256'] != digest):
+        raise ValueError('fact_review_receipt_mismatch')
+    review = parse_review(json.dumps(record['review']))
+    if review['passed'] is not True:
+        raise ValueError('fact_review_receipt_rejected')
+    return record
