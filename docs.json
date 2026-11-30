@@ -221,6 +221,7 @@
             "pages": [
               "foundations/reinforcement-learning/overview.md",
               "foundations/reinforcement-learning/agentic-rl-dqn-reinforce-shap.md",
+              "foundations/reinforcement-learning/allocflow.md",
               "foundations/reinforcement-learning/alphaquanter.md",
               "foundations/reinforcement-learning/art-187.md",
               "foundations/reinforcement-learning/art-32.md",
