@@ -419,7 +419,15 @@ def do_one(d, metadata=None, source=None):
                 validate_page(md, raw, d)
                 save_draft_checkpoint(checkpoint, fingerprint, md)
                 review_options = {"caller": selected_ask} if repairing else {}
-                review = review_page(md, raw, d, **review_options)
+                try:
+                    review = review_page(md, raw, d, **review_options)
+                except FactReviewRejected:
+                    raise
+                except ValueError as error:
+                    # A malformed review is no content verdict. Keep the validated
+                    # checkpoint and fail this run, as for network errors, so the
+                    # next same-input run can review it without rewriting.
+                    raise RuntimeError("fact_review_incomplete: " + str(error)) from error
                 save_review(ROOT / "data/health/pass-b-fact-reviews", str(d["msgid"]),
                             fingerprint, md, review)
                 if not review["passed"]:
