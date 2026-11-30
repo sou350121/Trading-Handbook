@@ -8980,6 +8980,26 @@
     }
   },
   {
+    "pos": 449,
+    "msgid": "2247494955",
+    "title": "ICAIF 最佳论文 | RoleCast：模拟投资者行为，而非预测股价",
+    "zone": "llm-agentic",
+    "rating": "⚡",
+    "page_worthy": true,
+    "slug": "rolecast",
+    "dup_of": null,
+    "framework": "RoleCast",
+    "venue": "ICAIF 2026 Workshop",
+    "arxiv": null,
+    "axes": {
+      "data": "多模态",
+      "horizon": "中长周期",
+      "paradigm": "生成式大模型",
+      "alpha": "多智能体博弈",
+      "autonomy": "Agent自主演进"
+    }
+  },
+  {
     "pos": 100000,
     "msgid": "arxiv_2611.22604",
     "title": "Beyond Strike Remapping: Conditional-Gamma Pricing of Leveraged ETF Options under Local Volatility",

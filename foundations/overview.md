@@ -5,7 +5,7 @@
 - [时序预测基础](time-series-forecasting/overview.md) — 113 篇
 - [图网络与关系建模](graph-networks/overview.md) — 30 篇
 - [强化学习与策略搜索](reinforcement-learning/overview.md) — 56 篇
-- [大模型与智能体](llm-agentic/overview.md) — 80 篇
+- [大模型与智能体](llm-agentic/overview.md) — 81 篇
 - [微观结构与高频](market-microstructure/overview.md) — 55 篇
 - [因子挖掘与特征工程](factor-mining/overview.md) — 77 篇
 - [组合优化与资产配置](portfolio-optimization/overview.md) — 66 篇
