@@ -9000,6 +9000,26 @@
     }
   },
   {
+    "pos": 450,
+    "msgid": "2247494981",
+    "title": "ICAIF 最佳论文 | 推理即延迟：准确率高10个点，交易反而更差",
+    "zone": "evaluation-benchmarks",
+    "rating": "⚡",
+    "page_worthy": true,
+    "slug": "reasoning-budget-value-framework",
+    "dup_of": null,
+    "framework": "Reasoning-budget value framework",
+    "venue": "ICAIF 2026 Workshop (Best Paper)",
+    "arxiv": null,
+    "axes": {
+      "data": "文本另类",
+      "horizon": "高频日内",
+      "paradigm": "监督回归",
+      "alpha": "组合执行优化",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
     "pos": 100000,
     "msgid": "arxiv_2611.22604",
     "title": "Beyond Strike Remapping: Conditional-Gamma Pricing of Leveraged ETF Options under Local Volatility",
