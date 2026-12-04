@@ -2,7 +2,7 @@
 
 > **收錄**：回测防穿越、样本外稳定性、过拟合检测、鲁棒性量化、公开基准(TFB/QuantBench)与模型衰减归因
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：47 篇（40 篇成解構頁）
+> **本 zone 現有**：47 篇（41 篇成解構頁）
 
 ## 解構清單
 
@@ -12,7 +12,7 @@
 | [FinCosmos](fincosmos.md) | ⚡ | [arXiv](https://arxiv.org/abs/2611.07464) | 提出FinCosmos开放世界金融智能体评测，隐藏意图+Web取数+时点回测，150会话无一通过 |
 | [One Fabrication Is Enough: A F](one-fabrication-is-enough-a-fake-news-article-changes-the-forecasts-of-llm-forecasting-systems.md) | ⚡ | [arXiv](https://arxiv.org/abs/2611.15102) | 单篇伪造新闻即可让检索增强式LLM预测系统在74%–82%的反向预测上翻转，检索是攻击入口。 |
 | [Autonomous Quant Researcher](autonomous-quant-researcher.md) | ⚡ | [arXiv](https://arxiv.org/abs/2611.06607) | 受限LLM自主量化研究闭环：假设只用JSON声明、一次性holdout加绝对门禁验收，公开全部c |
-| Reasoning-budget value framework | ⚡ | ICAIF 2026 Workshop (Best Paper) | 用合成订单簿证明AI交易智能体多推理提高准确率但延迟侵蚀执行价值，提出联合评估框架。 |
+| [Reasoning-budget value framework](reasoning-budget-value-framework.md) | ⚡ | ICAIF 2026 Workshop (Best Paper) | 用合成订单簿证明AI交易智能体多推理提高准确率但延迟侵蚀执行价值，提出联合评估框架。 |
 | [The Information Content of News Embeddings（内容/时间正交分解 + 截止日切片）](the-information-content-of-news-embeddings.md) | ⚡ | The Information Content of News Embeddings（内容/时间正交分解 + 截止日切片） | 把LLM新闻嵌入的收益预测力正交拆成事件类别、公司身份、当期偏离与历史水平，并做预训练截止日切片 |
 | [为什么大模型量化论文难复现](art-444.md) | ⚡ | — | 预注册审计91篇大模型交易论文，75篇含交易测试中仅7%同时扣成本、控泄漏并报告试验次数 |
 | [FactorBench](factorbench.md) | ⚡ | FactorBench | FactorBench 在五大市场统一评测九种自动因子挖掘方法共约五千个因子，检验风格剥离与交易 |
