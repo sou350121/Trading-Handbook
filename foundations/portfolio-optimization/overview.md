@@ -2,7 +2,7 @@
 
 > **收錄**：均值方差/风险平价/Black-Litterman、稀疏优化、执行算法(VWAP/冲击成本)、多资产轮动与战术配置
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：66 篇（60 篇成解構頁）
+> **本 zone 現有**：66 篇（61 篇成解構頁）
 
 ## 解構清單
 
@@ -19,7 +19,7 @@
 | [谱去噪相关性网络](art-100011.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.10297) | 基于随机矩阵理论对资产相关性矩阵进行谱去噪，提取核心-边缘网络结构，并据此构建外围资产组合以提升 |
 | [Convex Variational Theory of Worst-Case Risk (quantile/distribution representation principle)](convex-variational-theory-of-worst-case-risk-quantile-distribution-representation-principle.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.29652) | 以谱风险度量为统一底座，提出凸变分理论：按模糊集凸性选分位数或分布表示，给出最坏情况风险的闭式解 |
 | [Semivariance/Semivolatility Unified Downside-Risk Framework](semivariance-semivolatility-unified-downside-risk-framework.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.32638) | 按风险度分类下行风险组合，统一风险平价、最大分散与Sortino并做样本外实证。 |
-| CVaR-regret DFL (SPO+ 风险厌恶变体) | 🔧 | [arXiv](https://arxiv.org/abs/2611.19575) | 从CVaR(regret)的熵正则对偶构造平滑代理，按样本风险重加权小批量，把SPO+等DFL升 |
+| [CVaR-regret DFL (SPO+ 风险厌恶变体)](cvar-regret-dfl-spo.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.19575) | 从CVaR(regret)的熵正则对偶构造平滑代理，按样本风险重加权小批量，把SPO+等DFL升 |
 | [AGCA](agca.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.13112) | 提出锚定测地线成分分析(AGCA)，将多元极值降维转化为特征分解，高效模拟组合尾部风险与VaR。 |
 | [DRP-ES (Diversified-Risk-Perception Expected Shortfall)](drp-es-diversified-risk-perception-expected-shortfall.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.11803) | 提出融合资产分散与风险模型分散的DRP风险度量框架，给出DRP-ES并用于组合选择。 |
 | [Pauli Correlation Encoding (PCE / dPCE)](pauli-correlation-encoding-pce-dpce.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.32769) | 把Pauli关联编码(PCE)图割选股从单次静态快照推进到滚动重估的流式调仓，并在数千资产上对比 |
