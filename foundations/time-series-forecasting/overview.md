@@ -2,7 +2,7 @@
 
 > **收錄**：面向价格/收益率/波动率的序列建模，涵盖Transformer变体、RNN/LSTM、MLP/Mixer、状态空间模型及频率自适应架构
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：113 篇（99 篇成解構頁）
+> **本 zone 現有**：113 篇（100 篇成解構頁）
 
 ## 解構清單
 
@@ -28,7 +28,7 @@
 | [Time-MoE](time-moe.md) | ⚡ | Time-MoE | 提出基于稀疏MoE的解码器Transformer基础模型，在3000亿时间点数据集上预训练，实现 |
 | [TEMPO](tempo.md) | ⚡ | ICLR 2024 | 提出TEMPO框架，利用趋势-季节性分解与半软提示词，基于GPT实现零样本时间序列预测，在多模态 |
 | [aLLM4TS](allm4ts.md) | ⚡ | ICML24 | 提出aLLM4TS框架，通过自监督多补丁预测与两阶段训练，将LLM适配至时间序列表示学习，显著提 |
-| CAP-T | 🔧 | Journal of Econometrics [arXiv](https://arxiv.org/abs/2611.19783) | 提出CAP-T，用跨企业注意力Transformer两阶段分解收益为错误定价与因子风险补偿并预测 |
+| [CAP-T](cap-t.md) | 🔧 | Journal of Econometrics [arXiv](https://arxiv.org/abs/2611.19783) | 提出CAP-T，用跨企业注意力Transformer两阶段分解收益为错误定价与因子风险补偿并预测 |
 | [AddMart](addmart.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.25671) | 用可加鞅把少量期权报价映射为非负增量密度，重建结构上无静态套利的隐含波动率曲面。 |
 | [TBPF (Twisted Block Particle Filter)](tbpf-twisted-block-particle-filter.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.28848) | 提出扭转块粒子滤波TBPF：在块重采样处引入预测引导的精确测度变换，传播核不变，证明归一化期望精 |
 | [NRM](nrm.md) | 🔧 | ICAIF 2026 [arXiv](https://arxiv.org/abs/2611.07287) | 提出NRM，用下游预测目标学习日内已实现测度的正权重聚合，保留经典测度结构并提升波动率预测。 |
