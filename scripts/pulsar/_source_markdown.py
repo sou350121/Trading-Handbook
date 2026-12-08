@@ -39,6 +39,41 @@ def _visible(body):
     return '\n'.join(parts)
 
 
+def _tabular_percent_values(body):
+    """Read literal values under explicit units in extracted HTML TSV tables."""
+    lines = body.splitlines()
+    found = []
+    number = re.compile(r'[-−]?\d+(?:,\d{3})*(?:\.\d+)?')
+    units = {'(%)', '%', '(%/mo)', '(%/month)', 'Ratio', ''}
+    percent = {'(%)', '%', '(%/mo)', '(%/month)'}
+    for i in range(1, len(lines) - 1):
+        if '\t' not in lines[i - 1] or '\t' not in lines[i]:
+            continue
+        header = [c.strip() for c in lines[i - 1].split('\t')]
+        labels = [c.strip() for c in lines[i].split('\t')]
+        if len(header) < 3 or not all(header) or any(c not in units for c in labels):
+            continue
+        # HTML extraction omits the empty unit cell of the textual row label.
+        if len(labels) == len(header) - 1:
+            labels = [''] + labels
+        if len(labels) != len(header) or labels[0] or not any(c in percent for c in labels):
+            continue
+        values, rows = [], 0
+        for line in lines[i + 1:]:
+            if not line.strip():
+                break
+            cells = [c.strip() for c in line.split('\t')]
+            if (len(cells) != len(header) or not cells[0] or number.fullmatch(cells[0])
+                    or any(not number.fullmatch(c) for c in cells[1:])):
+                values = []
+                break
+            rows += 1
+            values.extend(cells[j] + '%' for j in range(1, len(cells)) if labels[j] in percent)
+        if rows >= 2 and values:
+            found.extend(values)
+    return found
+
+
 def numeric_source_text(raw):
     body = raw['body']
     if raw.get('source_format') == 'markdown':
@@ -53,6 +88,10 @@ def numeric_source_text(raw):
             r'\1%', body)
         # Nonbreaking/thin Unicode spacing keeps a literal percent unit with
         # its number. Never join ordinary spaces, tabs, newlines, or cells.
-        return re.sub(r'(?<![\w.])([-−]?\d+(?:,\d{3})*(?:\.\d+)?)[\u00a0\u2009\u202f]+%',
+        body = re.sub(r'(?<![\w.])([-−]?\d+(?:,\d{3})*(?:\.\d+)?)[\u00a0\u2009\u202f]+%',
                       r'\1%', body)
+        # This is a derived evidence view only. Never mutate the cached source.
+        # Column alignment and explicit units are required; signs and precision
+        # remain literal. Independent review still checks metric/time attribution.
+        return body + '\n' + '\n'.join(_tabular_percent_values(body))
     return body
