@@ -9301,6 +9301,26 @@
   },
   {
     "pos": 100000,
+    "msgid": "arxiv_2612.11615",
+    "title": "Common shock multivariate Hawkes processes and multiscale statistical calibration",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "common-shock-multivariate-hawkes-processes",
+    "dup_of": null,
+    "framework": "Common shock multivariate Hawkes processes",
+    "venue": null,
+    "arxiv": "2612.11615",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "因果结构",
+      "alpha": "风险择时",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100000,
     "msgid": "arxiv_2610.31074",
     "title": "Directionally Correct Views in Portfolio Optimization",
     "zone": "portfolio-optimization",
@@ -9536,6 +9556,26 @@
       "horizon": "高频日内",
       "paradigm": "监督回归",
       "alpha": "风险择时",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100001,
+    "msgid": "arxiv_2612.11507",
+    "title": "Forecasting Index Rebalancing with Private Inventories",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "two-trader-two-period-perfect-bayesian-equilibrium-private-inventory-inference",
+    "dup_of": null,
+    "framework": "Two-trader two-period perfect Bayesian equilibrium (private inventory inference)",
+    "venue": null,
+    "arxiv": "2612.11507",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "日频波段",
+      "paradigm": "因果结构",
+      "alpha": "多智能体博弈",
       "autonomy": "人机协同可解释"
     }
   },
@@ -9921,6 +9961,26 @@
   },
   {
     "pos": 100002,
+    "msgid": "arxiv_2612.10760",
+    "title": "Beyond the Final IC: Recording and Benchmarking the Process of LLM Alpha Mining with QBX",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "qbx",
+    "dup_of": null,
+    "framework": "QBX",
+    "venue": null,
+    "arxiv": "2612.10760",
+    "axes": {
+      "data": "微观盘口",
+      "horizon": "高频日内",
+      "paradigm": "元学习搜索",
+      "alpha": "因子挖掘",
+      "autonomy": "Agent自主演进"
+    }
+  },
+  {
+    "pos": 100002,
     "msgid": "arxiv_2611.05310",
     "title": "Mitigating Return Drag and Regime Whipsaws in Sector Rotation: An Asymmetric Downside-Aware Nested Clustered Optimization Framework",
     "zone": "portfolio-optimization",
@@ -10135,6 +10195,26 @@
       "data": "微观盘口",
       "horizon": "高频日内",
       "paradigm": "因果结构",
+      "alpha": "组合执行优化",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100003,
+    "msgid": "arxiv_2612.10372",
+    "title": "Cost-aware inventory control in RFQ markets",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "self-financing-continuation-value-reset-controller-matched-attribution-benchmark",
+    "dup_of": null,
+    "framework": "self-financing continuation-value reset controller + matched attribution benchmark",
+    "venue": null,
+    "arxiv": "2612.10372",
+    "axes": {
+      "data": "微观盘口",
+      "horizon": "高频日内",
+      "paradigm": "强化学习",
       "alpha": "组合执行优化",
       "autonomy": "人机协同可解释"
     }
@@ -10661,6 +10741,26 @@
   },
   {
     "pos": 100004,
+    "msgid": "arxiv_2612.09851",
+    "title": "One Order, One Vote: How GRPO's Reward Normalization Reweights an Execution Desk, Measured Exactly",
+    "zone": "reinforcement-learning",
+    "rating": "⚡",
+    "page_worthy": true,
+    "slug": "grpo-almgren-chriss",
+    "dup_of": null,
+    "framework": "GRPO / Almgren-Chriss",
+    "venue": "Agenthon 2026",
+    "arxiv": "2612.09851",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "强化学习",
+      "alpha": "组合执行优化",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100004,
     "msgid": "arxiv_2610.22727",
     "title": "OrderFlowDiT: Transport-Regularized Diffusion Transformer for Probabilistic Limit-Order Supply Forecasting",
     "zone": "market-microstructure",
@@ -10734,6 +10834,26 @@
     "axes": {
       "data": "量价表格",
       "horizon": "中长周期",
+      "paradigm": "监督回归",
+      "alpha": "因子挖掘",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100005,
+    "msgid": "arxiv_2612.09376",
+    "title": "Structural Attention and Sentiment",
+    "zone": "factor-mining",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "structural-attention-and-sentiment",
+    "dup_of": null,
+    "framework": null,
+    "venue": null,
+    "arxiv": "2612.09376",
+    "axes": {
+      "data": "文本另类",
+      "horizon": "日频波段",
       "paradigm": "监督回归",
       "alpha": "因子挖掘",
       "autonomy": "人机协同可解释"

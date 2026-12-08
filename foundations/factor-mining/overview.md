@@ -2,7 +2,7 @@
 
 > **收錄**：公式型Alpha生成、AutoML/遗传编程挖掘、特征选择、风格因子构造、信号衰减与拥挤度分析
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：77 篇（71 篇成解構頁）
+> **本 zone 現有**：78 篇（71 篇成解構頁）
 
 ## 解構清單
 
@@ -29,6 +29,7 @@
 | [AlphaSharpe](alphasharpe.md) | ⚡ | AlphaSharpe | 利用LLM结合进化策略迭代生成与优化风险调整指标，显著提升资产排名相关性与组合夏普比率。 |
 | [结构化深度排序因子模型](art-121.md) | ⚡ | JFQA | 提出结构化深度神经网络，将传统特征排序自动化为潜在因子生成框架，以最小化定价误差解释横截面收益。 |
 | [Boolean/Walsh decomposition](boolean-walsh-decomposition.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.09834) | 用布尔函数与Walsh分解统一刻画因子组合规则的信号暴露、交互项与换手，并实证交易成本。 |
+| Structural Attention and Senti | 🔧 | [arXiv](https://arxiv.org/abs/2612.09376) | 用5亿条股吧与雪球帖子，把关注度和情绪分解为特征可解释部分与残差部分，再检验它们对未来收益的预测 |
 | [CosmosAlpha](cosmosalpha.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04555) | 把已挖掘因子组织成多关系图（血缘+表达式结构+截面暴露相关性），用图流传播搜索效用，并以质量/繁 |
 | [LineageEvo](lineageevo.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.29663) | 提出LineageEvo，用血缘（lineage）作为LLM进化因子挖掘的中间控制单元，通过血缘 |
 | [Supervised Lexicon Learning](supervised-lexicon-learning.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.14174) | 基于监督词表学习提取10-K全文与风险章节情绪，验证聚合层级对收益与波动率预测信号有效性的影响。 |

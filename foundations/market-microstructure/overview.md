@@ -2,7 +2,7 @@
 
 > **收錄**：限价订单簿(LOB)建模、订单流信号、做市策略、高频套利、微观流动性与价格形成机制
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：55 篇（51 篇成解構頁）
+> **本 zone 現有**：58 篇（51 篇成解構頁）
 
 ## 解構清單
 
@@ -33,6 +33,7 @@
 | [Stochastic Optimal Control with Reputation Gates](stochastic-optimal-control-with-reputation-gates.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.11328) | 构建含声誉反馈的OTC做市随机控制模型，揭示报价策略在声誉积累与变现间的动态权衡及双稳态现象。 |
 | [OrderFlowDiT](orderflowdit.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.22727) | 用条件扩散Transformer生成未来五分钟买卖盘量价场，并加无偏非平衡最优传输辅助损失，配合 |
 | [Queue-Sensitive Propagator Model](queue-sensitive-propagator-model.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.38442) | 用队列敏感的传播子模型校准被动市场冲击，把价格拆成传播子项与队列加权订单流失衡项。 |
+| self-financing continuation-value reset controller + matched attribution benchmark | 🔧 | [arXiv](https://arxiv.org/abs/2612.10372) | 构建自融资库存控制框架与归因基准；在合成RFQ做市中对比延续值重置规则与常规带宽控制器，发现后者 |
 | [Phase-diagram ABM with null/artefact discipline](phase-diagram-abm-with-null-artefact-discipline.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.08907) | 用相图法验证订单簿ABM中羊群行为引发的流动性枯竭是真实相变，并分解其反射机制。 |
 | [Beyond Anonymous Order Flow: W](beyond-anonymous-order-flow-wallet-identity-as-a-feature-for-short-horizon-return-prediction.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.05218) | 利用Hyperliquid钱包身份与L4订单簿，检验钱包标记持久性并提升短周期收益预测。 |
 | [Detecting unusual trading patt](detecting-unusual-trading-patterns-on-cryptocurrency-exchanges-by-means-of-complexity-measures.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.13916) | 本文基于高频交易数据，利用多重分形、近似熵等复杂度指标构建诊断框架，有效识别中心化交易所的刷量与 |
@@ -41,9 +42,11 @@
 | [Fine-Tuning an Order-Flow Foun](fine-tuning-an-order-flow-foundation-model-for-sub-second-forecasting.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.14117) | 在两家交易所的L3订单流上预训练300M自回归Transformer，再用LoRA微调，预测20 |
 | [Rolling intrinsic + distributional forecasts](rolling-intrinsic-distributional-forecasts.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.17170) | 将订单簿衍生的分布价格预测嵌入BESS日内滚动内在优化，高频模拟提升利润最高42%。 |
 | [L2 Liquidity-State Transition](l2-liquidity-state-transition.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.09230) | 在加密期货事件窗口内，预事件L2流动性状态是预测后事件流动性的首要信号，订单流仅具增量价值。 |
+| Two-trader two-period perfect Bayesian equilibrium (private inventory inference) | 🔧 | [arXiv](https://arxiv.org/abs/2612.11507) | 构建两名套利者的两期完美贝叶斯均衡，量化在指数调整前修正错误预测的价值，并用MSCI十五个复核周 |
 | [State-Dependent Hawkes Process (SDHP)](state-dependent-hawkes-process-sdhp.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23619) | 用状态依赖多元Hawkes建模日内电力市场季度与小时合约的跨产品订单流和流动性依赖。 |
 | [扩展对数指数族（path-independent ADL rules）](path-independent-adl-rules.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.26623) | 用公理化方法刻画自动减仓(ADL)规则，证明路径无关性导出扩展对数指数族，并在 Hyperliq |
 | [Concave-impact / Hurst-scaled execution framework](concave-impact-hurst-scaled-execution-framework.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23749) | 以交易已实现盈亏的夏普比率内生决定执行时长，并在凹幂律冲击与Hurst缩放价格下用凸优化导出闭式 |
+| Common shock multivariate Hawkes processes | 🔧 | [arXiv](https://arxiv.org/abs/2612.11615) | 提出带随机跳跃与延迟共同冲击的多元Hawkes模型，证明各采样尺度下经验协变的显式极限，并用矩估 |
 | [Extra Trees](extra-trees.md) | 🔧 | Extra Trees | 利用专有高频标签训练Extra Trees，将公开TAQ指标映射为主动/被动HFT流向代理变量。 |
 | [解码动量溢出：日内-隔夜收益的非对称结构](art-333.md) | 🔧 | — | 将动量溢出拆解为日内与隔夜收益，揭示散户追涨与机构慢速套利驱动的非对称定价机制。 |
 | [谱交易量模型](art-332.md) | 🔧 | 谱交易量模型 | 本文提出基于傅里叶分析的谱交易量模型，揭示中美股市高频交易量的周期性规律，并应用于VWAP执行优 |
