@@ -2,7 +2,7 @@
 
 > **收錄**：DRL/MARL在选股、调仓、做市、执行与对冲中的应用，涵盖PPO/SAC/分布RL、奖励函数设计与环境模拟
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：57 篇（52 篇成解構頁）
+> **本 zone 現有**：58 篇（53 篇成解構頁）
 
 ## 解構清單
 
@@ -14,6 +14,7 @@
 | [AllocFlow](allocflow.md) | ⚡ | [arXiv](https://arxiv.org/abs/2611.19937) | 提出AllocFlow，用跨资产流匹配Transformer从原始行情直接生成联合仓位，并以模仿 |
 | [Distributional TD3 (quantile critics) + empirical replay environment](distributional-td3-quantile-critics-empirical-replay-environment.md) | ⚡ | [arXiv](https://arxiv.org/abs/2611.10956) | 用1996–2017标普500期权数据搭建历史回放环境，训练分布式TD3做市对冲代理，2018– |
 | [PLPG-MC / PPO+HMM](plpg-mc-ppo-hmm.md) | ⚡ | ICAIF26 [arXiv](https://arxiv.org/abs/2611.17329) | 提出PLPG-MC，用重参数化蒙特卡洛将制度约束内化到连续动作PPO组合配置中，违规率降至4.8 |
+| [PPO + Differential Information Ratio](ppo-differential-information-ratio.md) | ⚡ | PPO + Differential Information Ratio | 贝莱德把PPO动作空间改为相对动态基准的主动权重，用差分信息比率作奖励，11只行业ETF上跑赢M |
 | [ReCAP](recap.md) | ⚡ | KDD26 | 提出ReCAP持续学习框架，通过CUSUM自适应切分市场制度、存储策略差异向量与动态网关融合，解 |
 | [OPHR](ophr.md) | ⚡ | OPHR | 提出OPHR多智能体强化学习框架，通过OP-Agent择时与HR-Agent路由对冲，在加密货币 |
 | [JaxMARL-HFT](jaxmarl-hft.md) | ⚡ | JaxMARL-HFT | 提出首个GPU加速的HFT多智能体强化学习框架JaxMARL-HFT，基于JAX实现异构智能体并 |

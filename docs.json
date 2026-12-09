@@ -256,6 +256,7 @@
               "foundations/reinforcement-learning/ophr.md",
               "foundations/reinforcement-learning/optimal-execution-in-a-fractional-setting-with-reinforcement-learning.md",
               "foundations/reinforcement-learning/plpg-mc-ppo-hmm.md",
+              "foundations/reinforcement-learning/ppo-differential-information-ratio.md",
               "foundations/reinforcement-learning/ppo-hedge-fund-strategy-selection.md",
               "foundations/reinforcement-learning/ppo-heston.md",
               "foundations/reinforcement-learning/protohedge.md",
