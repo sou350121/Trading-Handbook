@@ -12,6 +12,7 @@ from _qwen import ask
 from _content_gate import validate_page, HTML_TEXT_VERSION
 from _fact_review import review_page, save_review, FactReviewRejected
 from _page_format import format_page
+from _line_revision import repair_request, apply_line_revision
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RAW = ROOT/"data"/"raw"; DIS = ROOT/"data"/"distill"
@@ -400,6 +401,7 @@ def do_one(d, metadata=None, source=None):
         prompt = build(d, raw) + previous_fact_feedback(str(d['msgid']), fingerprint)
         checkpoint = draft_checkpoint(str(d["msgid"]))
         draft = load_draft_checkpoint(checkpoint, fingerprint)
+        repair_draft = None
         for attempt in range(2):
             repairing = bool(repair_model and attempt)
             selected_ask = functools.partial(ask, model=repair_model) if repairing else ask
@@ -410,10 +412,20 @@ def do_one(d, metadata=None, source=None):
             if resumed:
                 md = draft
             else:
-                md = selected_ask(prompt, system=SYSTEM, thinking=True, temperature=0.4,
+                revision_prompt = prompt
+                revision_system = SYSTEM
+                if repair_draft is not None:
+                    revision_prompt += '\n' + repair_request(repair_draft, prior)
+                    revision_system += (' 本次修訂請優先只輸出嚴格JSON {"replacements":[{"line":12,"new":"修正後完整行"}]}。'
+                                        '行號以numbered_lines中的原稿為準，最多12處，不得重複行號。'
+                                        '保留其餘行；同一錯誤的所有出現位置均須修正，保留反例與實驗條件。'
+                                        '若必須大幅調整結構，可改為輸出完整Markdown。兩種格式都會重新做原有來源、數值、結構及獨立事實審查。')
+                md = selected_ask(revision_prompt, system=revision_system, thinking=True, temperature=0.4,
                          max_tokens=32768, timeout=600).strip()
                 if md.startswith("```"):
                     md = md.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                if repair_draft is not None:
+                    md = apply_line_revision(repair_draft, md)
             try:
                 md = format_page(md, out)
                 validate_page(md, raw, d)
@@ -444,6 +456,7 @@ def do_one(d, metadata=None, source=None):
                 (rejected / (str(d["msgid"]) + ".reason")).write_text(str(error))
                 if attempt == 1:
                     raise
+                repair_draft = md
                 prior = {'rejected_draft': md if len(md.encode('utf-8')) <= 200_000 else '',
                          'validation_error': str(error),
                          'issues': error.issues if isinstance(error, FactReviewRejected) else []}
