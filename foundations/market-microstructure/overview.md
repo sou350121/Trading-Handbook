@@ -2,7 +2,7 @@
 
 > **收錄**：限价订单簿(LOB)建模、订单流信号、做市策略、高频套利、微观流动性与价格形成机制
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：58 篇（52 篇成解構頁）
+> **本 zone 現有**：58 篇（53 篇成解構頁）
 
 ## 解構清單
 
@@ -46,7 +46,7 @@
 | [State-Dependent Hawkes Process (SDHP)](state-dependent-hawkes-process-sdhp.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23619) | 用状态依赖多元Hawkes建模日内电力市场季度与小时合约的跨产品订单流和流动性依赖。 |
 | [扩展对数指数族（path-independent ADL rules）](path-independent-adl-rules.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.26623) | 用公理化方法刻画自动减仓(ADL)规则，证明路径无关性导出扩展对数指数族，并在 Hyperliq |
 | [Concave-impact / Hurst-scaled execution framework](concave-impact-hurst-scaled-execution-framework.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23749) | 以交易已实现盈亏的夏普比率内生决定执行时长，并在凹幂律冲击与Hurst缩放价格下用凸优化导出闭式 |
-| Common shock multivariate Hawkes processes | 🔧 | [arXiv](https://arxiv.org/abs/2612.11615) | 提出带随机跳跃与延迟共同冲击的多元Hawkes模型，证明各采样尺度下经验协变的显式极限，并用矩估 |
+| [Common shock multivariate Hawkes processes](common-shock-multivariate-hawkes-processes.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.11615) | 提出带随机跳跃与延迟共同冲击的多元Hawkes模型，证明各采样尺度下经验协变的显式极限，并用矩估 |
 | [Extra Trees](extra-trees.md) | 🔧 | Extra Trees | 利用专有高频标签训练Extra Trees，将公开TAQ指标映射为主动/被动HFT流向代理变量。 |
 | [解码动量溢出：日内-隔夜收益的非对称结构](art-333.md) | 🔧 | — | 将动量溢出拆解为日内与隔夜收益，揭示散户追涨与机构慢速套利驱动的非对称定价机制。 |
 | [谱交易量模型](art-332.md) | 🔧 | 谱交易量模型 | 本文提出基于傅里叶分析的谱交易量模型，揭示中美股市高频交易量的周期性规律，并应用于VWAP执行优 |
