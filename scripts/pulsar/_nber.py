@@ -22,6 +22,26 @@ DOCS = 'https://www.nber.org/research/data/nber-working-papers-and-chapters-meta
 ID = re.compile(r'w\d{4,5}')
 
 
+class SourceFailure(ValueError):
+    """Keep a current, safe failure receipt without replacing last-good metadata."""
+    def __init__(self, error, source_url=None, phase='download'):
+        unavailable = isinstance(error, (OSError, TimeoutError))
+        if isinstance(error, urllib.error.HTTPError):
+            unavailable = error.code in (408, 429, 500, 502, 503, 504)
+        status = 'unavailable' if unavailable else 'verification_failed'
+        super().__init__('nber_' + status)
+        reason = str(error) if isinstance(error, ValueError) else ''
+        if not re.fullmatch(r'nber_[a-z_]+', reason):
+            reason = 'transport_error' if unavailable else 'source_verification_error'
+        self.receipt = {
+            'status': status, 'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+            'phase': phase, 'source_url': source_url,
+            'error_type': type(error).__name__, 'reason': reason,
+            'http_status': error.code if isinstance(error, urllib.error.HTTPError) else None,
+            'scope': 'official w-series metadata, not full text',
+        }
+
+
 def get(url, limit):
     request = urllib.request.Request(url, headers={'User-Agent': 'Trading-Handbook source verifier'})
     deadline = time.monotonic() + 45
@@ -129,10 +149,19 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
 
 
 def fetch(feed, days):
-    rows, proof = reconcile(get(REF, 25_000_000), get(DATES, 5_000_000), get(RSS, 2_000_000), days)
-    # Guard against a valid-looking truncated official snapshot.
-    if proof['working_papers'] < 10_000:
-        raise ValueError('nber_metadata_snapshot_incomplete')
+    bodies = []
+    for url, limit in ((REF, 25_000_000), (DATES, 5_000_000), (RSS, 2_000_000)):
+        try:
+            bodies.append(get(url, limit))
+        except (OSError, ValueError) as error:
+            raise SourceFailure(error, url) from None
+    try:
+        rows, proof = reconcile(*bodies, days)
+        # Guard against a valid-looking truncated official snapshot.
+        if proof['working_papers'] < 10_000:
+            raise ValueError('nber_metadata_snapshot_incomplete')
+    except (ValueError, ET.ParseError) as error:
+        raise SourceFailure(error, phase='crosscheck') from None
     items = [{'feed_id': feed['id'], 'feed_name': feed['name'], 'title': row['title'],
               # Preserve the historical RSS URL identity for seen-set compatibility.
               'link': 'https://www.nber.org/papers/' + row['paper'] + '#fromrss',

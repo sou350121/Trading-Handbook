@@ -201,8 +201,18 @@ def fetch_feed(feed, days):
             import _nber
             items, proof = _nber.fetch(feed, days)
             _health.atomic(DATA / 'health/nber-provenance.json', proof)
+            _health.atomic(DATA / 'health/feed-nber.json', {
+                **proof, 'status': 'verified',
+                'checked_at': dt.datetime.now(dt.timezone.utc).isoformat()})
             return items, 'ok'
         except Exception as error:
+            receipt = getattr(error, 'receipt', None)
+            if not isinstance(receipt, dict):
+                receipt = {'status': 'verification_failed',
+                           'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+                           'error_type': type(error).__name__,
+                           'scope': 'official w-series metadata, not full text'}
+            _health.atomic(DATA / 'health/feed-nber.json', receipt)
             print('  NBER-FAIL ' + type(error).__name__, file=sys.stderr)
             return [], 'official-metadata-verification-failed'
     url = feed["url"]
