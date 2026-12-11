@@ -394,6 +394,7 @@
               "foundations/market-microstructure/pvar.md",
               "foundations/market-microstructure/queue-sensitive-propagator-model.md",
               "foundations/market-microstructure/rolling-intrinsic-distributional-forecasts.md",
+              "foundations/market-microstructure/self-financing-continuation-value-reset-controller-matched-attribution-benchmark.md",
               "foundations/market-microstructure/sgd-dean-kawasaki-spde.md",
               "foundations/market-microstructure/spide.md",
               "foundations/market-microstructure/state-dependent-hawkes-process-sdhp.md",
