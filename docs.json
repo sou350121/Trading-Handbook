@@ -241,6 +241,7 @@
               "foundations/reinforcement-learning/finrl.md",
               "foundations/reinforcement-learning/fnn-drl.md",
               "foundations/reinforcement-learning/frpo.md",
+              "foundations/reinforcement-learning/grpo-almgren-chriss.md",
               "foundations/reinforcement-learning/hrt.md",
               "foundations/reinforcement-learning/iac-marl.md",
               "foundations/reinforcement-learning/irdpg.md",
