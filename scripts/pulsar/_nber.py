@@ -14,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 
 BASE = 'https://data.nber.org/nber_paper_chapter_metadata/tsv/'
 REF = BASE + 'ref.tsv'
@@ -21,6 +22,17 @@ DATES = BASE + 'date.tsv'
 RSS = 'https://back.nber.org/rss/new.xml'
 DOCS = 'https://www.nber.org/research/data/nber-working-papers-and-chapters-metadata'
 ID = re.compile(r'w\d{4,5}')
+
+
+def release_today():
+    return dt.datetime.now(ZoneInfo('America/New_York')).date()
+
+
+class ReleaseUnverified(ValueError):
+    """Keep only observed dates, without attributing a cause to a release gap."""
+    def __init__(self, reason, dates):
+        super().__init__(reason)
+        self.dates = dates
 
 
 class SourceFailure(ValueError):
@@ -41,6 +53,8 @@ class SourceFailure(ValueError):
             'http_status': error.code if isinstance(error, urllib.error.HTTPError) else None,
             'scope': 'official w-series metadata, not full text',
         }
+        if isinstance(error, ReleaseUnverified):
+            self.receipt.update(error.dates)
 
 
 def get(url, limit):
@@ -95,7 +109,7 @@ def normalize(title):
 
 
 def reconcile(ref_body, date_body, rss_body, days, today=None):
-    today = today or dt.date.today()
+    today = today or release_today()
     refs = table(ref_body, ['paper', 'author', 'title', 'issue_date', 'doi'])
     dates = table(date_body, ['paper', 'issue_date'])
     if set(refs) != set(dates):
@@ -106,6 +120,8 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
             raise ValueError('nber_title_or_date_mismatch')
         try:
             day = dt.date.fromisoformat(row['issue_date'])
+            if day.isoformat() != row['issue_date']:
+                raise ValueError()
         except ValueError:
             raise ValueError('nber_publication_date_invalid') from None
         if day > today:
@@ -139,11 +155,25 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
             raise ValueError('nber_rss_author_mismatch')
         if normalize(rss_title) != normalize(refs[paper]['title']):
             raise ValueError('nber_rss_title_mismatch')
+    # The linked official tables supply dates, not the download time or the
+    # paper number. RSS may be capped; at least one verified identity must
+    # corroborate the latest issued batch. Unreleased catalog rows do not count.
+    latest = max(row['issue_date'] for key, row in refs.items() if key not in future_ids)
+    verified = max(refs[paper]['issue_date'] for paper in rss_ids)
+    # NBER announces weekly on Mondays. Do not assume an exact hour or a
+    # holiday calendar. Exclude an unfinished Monday and tolerate one cycle.
+    monday = today - dt.timedelta(days=today.weekday() or 7)
+    observed = {'calendar_as_of': today.isoformat(), 'last_completed_monday': monday.isoformat(),
+                'latest_catalog_issue_date': latest, 'latest_verified_issue_date': verified}
+    if verified < latest:
+        raise ReleaseUnverified('nber_rss_behind_catalog', observed)
+    if dt.date.fromisoformat(verified) < monday - dt.timedelta(weeks=1):
+        raise ReleaseUnverified('nber_release_currency_unverified', observed)
     cutoff = today - dt.timedelta(days=days)
     recent = [row for row in refs.values() if cutoff.isoformat() <= row['issue_date'] <= today.isoformat()]
     if any(not normalize(row['author']) for row in recent):
         raise ValueError('nber_metadata_author_missing')
-    proof = {'metadata_source': REF, 'date_source': DATES, 'identity_crosscheck': RSS,
+    proof = {**observed, 'metadata_source': REF, 'date_source': DATES, 'identity_crosscheck': RSS,
              'documentation': DOCS, 'metadata_sha256': hashlib.sha256(ref_body).hexdigest(),
              'date_sha256': hashlib.sha256(date_body).hexdigest(),
              'rss_sha256': hashlib.sha256(rss_body).hexdigest(),

@@ -214,6 +214,11 @@ class OfficialAuthors(unittest.TestCase):
             f'w{i}\tAuthor\tSample {i}\t2000-01-01\tdoi{i}\n'.encode() for i in range(10000, 20000))
         dates = b'paper\tissue_date\n' + b''.join(
             f'w{i}\t2000-01-01\n'.encode() for i in range(10000, 20000))
+        # Use a current batch for this author-only check, with historical
+        # records left in both TSV files to exercise the full-catalog gate.
+        current = (dt.date.today() - dt.timedelta(days=1)).isoformat().encode()
+        ref = ref.replace(b'2000-01-01', current, 1)
+        dates = dates.replace(b'2000-01-01', current, 1)
         for suffix, reason in [(' -- by Author', None), ('', 'nber_rss_author_missing'),
                                (' -- by ...', 'nber_rss_author_missing'), (' -- by Other', 'nber_rss_author_mismatch')]:
             xml = (f'<rss><channel><item><link>https://www.nber.org/papers/w10000</link>'
@@ -225,6 +230,110 @@ class OfficialAuthors(unittest.TestCase):
                     with self.assertRaises(_nber.SourceFailure) as caught:
                         _nber.fetch({'id': 'nber', 'name': 'NBER'}, 8)
                     self.assertEqual(caught.exception.receipt['reason'], reason)
+
+
+class OfficialCalendar(unittest.TestCase):
+    def documents(self, latest, published, rss=(10000,)):
+        rows = {i: '2000-01-01' for i in range(10000, 20000)}
+        rows[10000] = latest
+        rows.update(published)
+        ref = b'paper\tauthor\ttitle\tissue_date\tdoi\n' + b''.join(
+            f'w{i}\tAuthor\tSample {i}\t{day}\tdoi{i}\n'.encode() for i,day in rows.items())
+        dates = b'paper\tissue_date\n' + b''.join(f'w{i}\t{day}\n'.encode() for i,day in rows.items())
+        xml = b'<rss><channel>' + b''.join(
+            (f'<item><link>https://www.nber.org/papers/w{i}</link>'
+             f'<title>Sample {i} -- by Author</title></item>').encode() for i in rss) + b'</channel></rss>'
+        return ref, dates, xml
+
+    def check(self, latest, published=None, rss=(10000,), today='2026-12-12', days=8):
+        return _nber.reconcile(*self.documents(latest, published or {}, rss), days,
+                               today=dt.date.fromisoformat(today))
+
+    def test_matching_but_stale_catalog_and_rss_cannot_become_current_by_longer_lookback(self):
+        for days in (8, 90):
+            with self.assertRaisesRegex(ValueError, 'nber_release_currency_unverified'):
+                self.check('2026-11-23', days=days)
+
+    def test_new_catalog_batch_missing_from_rss_fails_even_with_old_identity_match(self):
+        with self.assertRaisesRegex(ValueError, 'nber_rss_behind_catalog'):
+            self.check('2026-11-23', {10001:'2026-12-07'})
+
+    def test_rss_may_contain_only_a_sample_of_the_latest_batch(self):
+        rows, proof = self.check('2026-12-07', {10001:'2026-12-07'})
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(proof['rss_identities_verified'], 1)
+        self.assertEqual(proof['latest_verified_issue_date'], '2026-12-07')
+
+    def test_future_entries_do_not_displace_latest_released_batch(self):
+        rows, proof = self.check('2026-12-07', {10001:'2026-12-07', 10002:'2026-12-14'}, (10000,10001))
+        self.assertEqual([r['paper'] for r in rows], ['w10000','w10001'])
+        self.assertEqual(proof['latest_catalog_issue_date'], '2026-12-07')
+        self.assertEqual(proof['latest_verified_issue_date'], '2026-12-07')
+        self.assertEqual(proof['window_end'], '2026-12-12')
+
+    def test_early_week_rollover_and_delayed_holiday_release(self):
+        for day in ('2026-12-07', '2026-12-08', '2026-12-09'):
+            _, proof = self.check('2026-11-30', today=day)
+            self.assertEqual(proof['latest_verified_issue_date'], '2026-11-30')
+            self.assertEqual(proof['window_end'], day)
+            self.assertEqual(proof['last_completed_monday'], '2026-11-30' if day.endswith('07') else '2026-12-07')
+        _, proof = self.check('2026-12-08', today='2026-12-09')
+        self.assertEqual(proof['latest_verified_issue_date'], '2026-12-08')
+
+    def test_cross_year_window_and_historical_backfill_keep_actual_issue_dates(self):
+        rows, proof = self.check('2027-01-05', {10001:'2026-12-15'}, today='2027-01-09', days=30)
+        self.assertEqual([r['issue_date'] for r in rows], ['2026-12-15','2027-01-05'])
+        self.assertEqual(proof['last_completed_monday'], '2027-01-04')
+        self.assertEqual(proof['window_start'], '2026-12-10')
+
+    def test_noncanonical_date_cannot_change_order_or_skip_future_filter(self):
+        for day in ('20261207', '2026-W50-1', '2026-02-30'):
+            with self.assertRaisesRegex(ValueError, 'publication_date_invalid'):
+                self.check(day)
+
+    def test_stale_source_only_marks_nber_incomplete_preserving_independent_feed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data = root / 'data'
+            health = data / 'health'; health.mkdir(parents=True)
+            feeds = data / 'feeds.json'
+            feeds.write_text(json.dumps([{'id':'nber','name':'NBER','url':_nber.RSS},
+                                         {'id':'other','name':'Other','url':'https://example.org/rss'}]))
+            proof = health / 'nber-provenance.json'
+            proof.write_text('{"window_start":"2026-11-27","window_end":"2026-12-05"}')
+            before = proof.read_bytes()
+            out = root / 'radar/practitioner'
+            seen, state = data / 'radar_prac_seen.json', data / 'radar_prac_state.json'
+            original = radar.fetch_feed
+            def fetch(feed, days):
+                if feed['id']=='nber':
+                    return original(feed, days)
+                return [dict(feed_id='other',feed_name='Other',title='New independent item',
+                             date='2026-12-11',link='https://example.org/item')], 'ok'
+            class Date(dt.date):
+                @classmethod
+                def today(cls):
+                    return cls(2026,12,12)
+            result = dict(relevant=True,zone='meta',must_read=False,one_liner_zh='verified')
+            with patch.object(dt,'date',Date), patch.object(_nber,'release_today',return_value=Date.today(),create=True), \
+                 patch.object(_health,'ROOT',root), \
+                 patch.multiple(radar, ROOT=root, DATA=data, SEEN_FILE=seen, STATE_FILE=state,
+                                OUT_DIR=out, FEEDS_FILE=feeds, fetch_feed=fetch), \
+                 patch.object(_nber,'get',side_effect=self.documents('2026-11-23',{})), \
+                 patch.object(radar,'classify',return_value=result) as classifier, \
+                 patch.object(sys,'argv',['radar','--allow-verified-partial']), \
+                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(_health.run('practitioner',radar.main), 2)
+            self.assertEqual(proof.read_bytes(), before)
+            self.assertEqual(classifier.call_count, 1)
+            self.assertEqual(json.loads(seen.read_bytes()),[radar.link_hash('https://example.org/item')])
+            failed = json.loads((health/'feed-nber.json').read_bytes())
+            self.assertEqual(failed['reason'], 'nber_release_currency_unverified')
+            self.assertEqual(failed['latest_verified_issue_date'], '2026-11-23')
+            self.assertEqual(failed['latest_catalog_issue_date'], '2026-11-23')
+            self.assertEqual(failed['calendar_as_of'], '2026-12-12')
+            self.assertEqual(set(json.loads((data/'radar_prac_coverage_state.json').read_bytes())), {'other'})
+            self.assertIn('New independent item',(out/'2026-W50.md').read_text())
 
 
 class RadarContinuity(unittest.TestCase):
