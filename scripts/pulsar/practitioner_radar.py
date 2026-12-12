@@ -13,7 +13,8 @@ Design:
   * Classified items persisted per ISO week at data/radar_prac_state.json so a
     same-week rerun regenerates the page deterministically (idempotent) without
     re-spending qwen calls.
-  * qwen: one call per NEW item, json_mode, temperature 0.1, hard-capped 60/run.
+  * Private per-feed checkpoints survive incomplete runs. Only a complete feed
+    advances seen, page state and coverage in the rollback-protected transaction.
 
 Usage:
   python3.11 practitioner_radar.py [--days 8] [--cap 60] [--week 2026-W29]
@@ -26,6 +27,7 @@ import html
 import json
 import pathlib
 import re
+import secrets
 import sys
 import time
 import urllib.error
@@ -34,7 +36,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from _qwen import ask  # noqa: E402
+from _qwen import ask, MODEL  # noqa: E402
+from _deepseek import billing_paused
 
 import _health
 
@@ -93,6 +96,71 @@ def save_json(p, obj):
 
 def link_hash(url):
     return hashlib.sha1((url or "").strip().lower().encode("utf-8")).hexdigest()[:16]
+
+
+def _digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(',', ':')).encode()).hexdigest()
+
+
+def _progress_path(fid):
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+', fid):
+        raise ValueError('invalid_practitioner_feed_id')
+    return DATA / 'health/practitioner-pending' / (fid + '.json')
+
+
+def _save_progress(fid, work):
+    path = _progress_path(fid)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    _health.atomic(path, work)
+
+
+def _start_feed(feed, coverage, today, days):
+    """An attempted download never advances the last committed coverage day."""
+    fid = feed['id']
+    path = _progress_path(fid)
+    work = json.loads(path.read_bytes()) if path.exists() else None
+    done = coverage.get(fid, {})
+    start = today - dt.timedelta(days=days)
+    if done:
+        start = min(start, dt.date.fromisoformat(done['through']))
+    elif fid == 'nber':
+        # First use after upgrade. A download certificate alone does not prove
+        # the entire feed was classified; replay its interval with seen dedupe.
+        proof = DATA / 'health/nber-provenance.json'
+        if proof.exists():
+            last = json.loads(proof.read_bytes())
+            start = min(start, dt.date.fromisoformat(last.get('window_start') or last['window_end']))
+    if work and work['token'] != done.get('token'):
+        if (work['version'] != 1 or work['feed'] != _digest(feed)
+                or work['rows_sha256'] != _digest(work['rows'])):
+            raise ValueError('practitioner_pending_source_changed')
+        work['start'] = min(work['start'], start.isoformat())
+        return work
+    return {'version': 1, 'feed': _digest(feed), 'token': secrets.token_hex(16),
+            'start': start.isoformat(), 'rows': {}, 'rows_sha256': _digest({}), 'results': {}}
+
+
+def _classification_key(item):
+    # The NBER catalog changes when unrelated papers arrive. Bind this row
+    # (including its own author/date digest) and the actual classification policy.
+    row = {k: v for k, v in item.items() if k != 'metadata_sha256'}
+    return _digest([1, MODEL, CLASSIFY_SYSTEM, build_classify_prompt(item), row])
+
+
+def _cached_result(work, key):
+    saved = work['results'].get(key)
+    if not isinstance(saved, dict):
+        return None
+    result = saved.get('result')
+    if (saved.get('sha256') != _digest([key, result]) or not isinstance(result, dict)
+            or set(result) != {'relevant', 'must_read', 'zone', 'one_liner_zh'}
+            or type(result['relevant']) is not bool or type(result['must_read']) is not bool
+            or not isinstance(result['zone'], str) or result['zone'] not in ZONE_NAME
+            or not isinstance(result['one_liner_zh'], str) or not result['one_liner_zh'].strip()
+            or len(result['one_liner_zh']) > 60):
+        return None
+    return result
 
 
 # ---------- feed fetch + parse ----------
@@ -516,16 +584,40 @@ def main():
     week_key = args.week or iso_week_key()
     print(f"Practitioner Radar · week={week_key} · days={args.days} · cap={args.cap} · feeds={len(feeds)}")
 
-    # 1) fetch all feeds
+    # 1) Preserve the earliest unfinished date before issuing a request. Coverage
+    # lives beside seen/state so _health also rolls it back after a late error.
+    today = dt.date.today()
+    coverage_path = DATA / 'radar_prac_coverage_state.json'
+    coverage = json.loads(coverage_path.read_bytes()) if coverage_path.exists() else {}
+    progress = {}
+    seen = set(load_json(SEEN_FILE, []))
     all_items = []
-    feed_status = {}
     failed_feeds = set()
     for f in feeds:
+        fid = f['id']
+        work = progress[fid] = _start_feed(f, coverage, today, args.days)
+        if not args.dry_run:
+            _save_progress(fid, work)
         errors_before = len(_health.ERRORS)
-        got, status = fetch_feed(f, args.days)
+        got, status = fetch_feed(f, (today - dt.date.fromisoformat(work['start'])).days)
         if len(_health.ERRORS) != errors_before:
             status = 'entry-verification-failed'
-        feed_status[f["id"]] = (status, len(got))
+        if status == 'ok':
+            rows = {item['link']: item for item in got if link_hash(item['link']) not in seen}
+            missing = {link: row for link, row in work['rows'].items()
+                       if link not in rows and link_hash(link) not in seen}
+            if missing and fid == 'nber':
+                # NBER is a full catalog, so a disappearing pending identity
+                # requires reconciliation, never publication of an obsolete row.
+                status = 'pending-identity-missing'
+            else:
+                # Rolling feeds may no longer display older, verified entries.
+                # Keep their original dates. A refreshed identity wins per link.
+                work['rows'] = {**missing, **rows}
+                work['rows_sha256'] = _digest(work['rows'])
+                got = list(work['rows'].values())
+                if not args.dry_run:
+                    _save_progress(fid, work)
         if status != "ok":
             _health.fail(f["id"], status)
             failed_feeds.add(f['id'])
@@ -535,7 +627,6 @@ def main():
     print(f"Fetched {len(all_items)} raw items across {len(feeds)} feeds")
 
     # 2) dedupe against global seen-set (link-hash)
-    seen = set(load_json(SEEN_FILE, []))
     seen_before = set(seen)
     state = load_json(STATE_FILE, {})  # {week_key: [enriched items]}
     week_state = state.get(week_key, [])
@@ -558,34 +649,38 @@ def main():
 
     # 3) classify up to cap
     classified = []
-    used = 0
-    if not args.no_llm:
-        for it in fresh:
-            if used >= args.cap:
-                print(f"  cap {args.cap} reached — deferring {len(fresh) - used} items to next run")
-                failed_feeds.update(item['feed_id'] for item in fresh[used:])
-                break
+    used = reused = deferred = 0
+    for it in fresh:
+        fid = it['feed_id']
+        work = progress[fid]
+        key = _classification_key(it)
+        c = _cached_result(work, key)
+        if c is not None:
+            reused += 1
+        else:
+            if args.no_llm or used >= args.cap or billing_paused('chat'):
+                deferred += 1
+                failed_feeds.add(fid)
+                continue
             try:
                 used += 1
                 c = classify(it)
-                enriched = {**it, **c}
-                # mark seen only after successful classification (so failures retry next run)
-                seen.add(link_hash(it["link"]))
-                if c["relevant"]:
-                    classified.append(enriched)
-                    flag = "⚡" if c["must_read"] else "  "
-                    print(f"  {flag} [{c['zone']:>24}] {it['feed_name'][:14]:<14} | {it['title'][:40]}")
-                else:
-                    print(f"     [ irrelevant, dropped   ] {it['feed_name'][:14]:<14} | {it['title'][:40]}")
             except Exception as e:
-                failed_feeds.add(it['feed_id'])
-                _health.fail(it['feed_id'], "classification_failed")
-                print(f"  CLASSIFY-FAIL {it['feed_name'][:14]} :: {e}", file=sys.stderr)
-        print(f"DeepSeek calls used: {used}")
-
-    if used < len(fresh):
+                failed_feeds.add(fid)
+                _health.fail(fid, "classification_failed")
+                print(f"  CLASSIFY-FAIL {fid} :: {type(e).__name__}", file=sys.stderr)
+                continue
+            work['results'][key] = {'result': c, 'sha256': _digest([key, c])}
+            if _cached_result(work, key) is None:
+                raise ValueError('invalid_practitioner_classification')
+            if not args.dry_run:
+                _save_progress(fid, work)
+        seen.add(link_hash(it["link"]))
+        if c["relevant"]:
+            classified.append({**it, **c})
+    print(f"Classification attempts={used} reused={reused} deferred={deferred}")
+    if deferred:
         _health.fail("practitioner", "classification_deferred")
-        failed_feeds.update(item['feed_id'] for item in fresh[used:])
 
     # A feed is one transaction: one failed/deferred item rolls back ALL its new
     # classifications, including irrelevant seen IDs. Other complete feeds survive
@@ -616,6 +711,10 @@ def main():
     # 5) persist seen + state
     save_json(SEEN_FILE, sorted(seen))
     save_json(STATE_FILE, state)
+    for fid, work in progress.items():
+        if fid not in failed_feeds:
+            coverage[fid] = {'through': today.isoformat(), 'token': work['token']}
+    save_json(coverage_path, coverage)
 
     # 6) render weekly page (idempotent — full regenerate from week_items)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

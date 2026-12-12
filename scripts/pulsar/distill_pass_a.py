@@ -9,6 +9,7 @@ import json, pathlib, sys, argparse, threading, os, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _qwen import ask
+from _deepseek import InvalidContentJSON
 from _content_gate import validate_metadata
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -95,22 +96,27 @@ def do_one(f):
             if remaining < 1:
                 raise ValueError("classification_deadline_exhausted")
             # Transport/authentication failures are not schema failures and are not retried here.
-            raw = ask(prompt, system=SYSTEM, thinking=True, temperature=0.1,
-                      max_tokens=2000, json_mode=True, timeout=remaining,
-                      model=repair_model if attempt else None)
             try:
-                result = parse(raw)
-                if not isinstance(result, dict):
-                    raise ValueError("classification_object_required")
-                d = {k: v for k, v in result.items() if k in fields}
-                if isinstance(d.get("source"), dict):
-                    d["source"] = {k: v for k, v in d["source"].items() if k in {"venue", "arxiv", "framework", "confidence"}}
-                validate_metadata(d, AXES, ZONE_SLUGS)
-                break
-            except (ValueError, TypeError):
+                raw = ask(prompt, system=SYSTEM, thinking=True, temperature=0.1,
+                          max_tokens=2000, json_mode=True, timeout=remaining,
+                          model=repair_model if attempt else None)
+            except InvalidContentJSON:
                 if attempt or not repair_model:
                     raise
-                prompt += "\n上次分類格式或枚舉無效。請重新依原文分類；zone 與五軸只能用上列完整列舉，原品質及 page_worthy 判定不變。"
+            else:
+                try:
+                    result = parse(raw)
+                    if not isinstance(result, dict):
+                        raise ValueError("classification_object_required")
+                    d = {k: v for k, v in result.items() if k in fields}
+                    if isinstance(d.get("source"), dict):
+                        d["source"] = {k: v for k, v in d["source"].items() if k in {"venue", "arxiv", "framework", "confidence"}}
+                    validate_metadata(d, AXES, ZONE_SLUGS)
+                    break
+                except (ValueError, TypeError):
+                    if attempt or not repair_model:
+                        raise
+            prompt += "\n上次分類格式或枚舉無效。請重新依原文分類；zone 與五軸只能用上列完整列舉，原品質及 page_worthy 判定不變。"
         d.update({"pos":rec["pos"],"msgid":rec["msgid"],"title":rec["title"],
                   "date":rec.get("date",""),"url":rec["url"],"chars":rec["chars"]})
         # First-hand raws (arXiv / OA-journal pdf) are papers, not QuantML digests: stamp

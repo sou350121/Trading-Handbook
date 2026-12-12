@@ -8,7 +8,8 @@ import functools
 import json, pathlib, sys, argparse, re, threading, hashlib, os, stat, tempfile, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from _qwen import ask
+from _qwen import ask, MODEL
+from _deepseek import billing_paused
 from _content_gate import validate_page, HTML_TEXT_VERSION
 from _fact_review import review_page, save_review, FactReviewRejected
 from _page_format import format_page
@@ -294,41 +295,61 @@ def draft_checkpoint(msgid):
     return ROOT / "data/health/pass-b-pending" / (msgid + ".json")
 
 
-def load_draft_checkpoint(path, fingerprint):
+def _route_digest(source, sha256, attempt, model):
+    return hashlib.sha256(json.dumps([source, sha256, attempt, model]).encode()).hexdigest()
+
+
+def load_draft_checkpoint(path, fingerprint, *, with_route=False):
     try:
         info = path.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_size > DRAFT_RECEIPT_LIMIT:
-            return None
+            raise RuntimeError("pass_b_checkpoint_invalid")
         with os.fdopen(os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)), "rb") as f:
             opened = os.fstat(f.fileno())
             if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
-                return None
+                raise RuntimeError("pass_b_checkpoint_changed")
             encoded = f.read(DRAFT_RECEIPT_LIMIT + 1)
         if len(encoded) > DRAFT_RECEIPT_LIMIT:
-            return None
+            raise RuntimeError("pass_b_checkpoint_invalid")
         record = json.loads(encoded, object_pairs_hook=unique_json_object)
+    except FileNotFoundError:
+        return None
     except (OSError, ValueError):
+        raise RuntimeError("pass_b_checkpoint_invalid") from None
+    if not isinstance(record, dict) or not isinstance(record.get("source"), str):
+        raise RuntimeError("pass_b_checkpoint_invalid")
+    if record["source"] != fingerprint:
         return None
-    if (not isinstance(record, dict) or set(record) != {"source", "sha256", "draft"}
-            or record["source"] != fingerprint or not isinstance(record["draft"], str)):
-        return None
+    # Legacy checkpoints did not establish a round or a model. Never infer a
+    # first draft (and grant another revision) from the absence of evidence.
+    if (set(record) != {"source", "sha256", "draft", "attempt", "model", "route_sha256"}
+            or not isinstance(record["draft"], str)
+            or type(record["attempt"]) is not int or record["attempt"] not in (1, 2)
+            or record["model"] not in ("deepseek-flash", "deepseek-v4-pro")
+            or record["route_sha256"] != _route_digest(fingerprint, record["sha256"],
+                                                       record["attempt"], record["model"])):
+        raise RuntimeError("pass_b_checkpoint_route_unverified")
     try:
         draft = record["draft"].encode("utf-8")
     except UnicodeError:
-        return None
+        raise RuntimeError("pass_b_checkpoint_invalid") from None
     if not 0 < len(draft) <= DRAFT_CONTENT_LIMIT:
-        return None
-    return record["draft"] if hashlib.sha256(draft).hexdigest() == record["sha256"] else None
+        raise RuntimeError("pass_b_checkpoint_invalid")
+    if hashlib.sha256(draft).hexdigest() != record["sha256"]:
+        raise RuntimeError("pass_b_checkpoint_draft_changed")
+    return record if with_route else record["draft"]
 
 
-def save_draft_checkpoint(path, fingerprint, draft):
+def save_draft_checkpoint(path, fingerprint, draft, *, attempt=1, model=MODEL):
     content = draft.encode("utf-8")
     if not 0 < len(content) <= DRAFT_CONTENT_LIMIT:
-        return
-    encoded = json.dumps({"source": fingerprint, "sha256": hashlib.sha256(content).hexdigest(),
+        raise RuntimeError("pass_b_checkpoint_outside_bounds")
+    digest = hashlib.sha256(content).hexdigest()
+    encoded = json.dumps({"source": fingerprint, "sha256": digest, "attempt": attempt, "model": model,
+                          "route_sha256": _route_digest(fingerprint, digest, attempt, model),
                           "draft": draft}, ensure_ascii=False).encode("utf-8")
     if len(encoded) > DRAFT_RECEIPT_LIMIT:
-        return
+        raise RuntimeError("pass_b_checkpoint_outside_bounds")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix=".pass-b-draft-", dir=path.parent)
     pending = pathlib.Path(name)
@@ -394,23 +415,29 @@ def do_one(d, metadata=None, source=None):
         source = (source, source.read_bytes())
         raw = source_record(d, source[1], source[0])
         fingerprint = input_fingerprint(metadata, source)
+        if billing_paused('chat'):
+            raise RuntimeError("deepseek_chat_deferred_after_402")
         record_attempt(d, fingerprint)
         repair_model = os.environ.get("TRADING_DEEPSEEK_REPAIR_MODEL", "").strip()
         if repair_model not in ("", "deepseek-v4-pro"):
             raise ValueError("unsupported_repair_model")
         prompt = build(d, raw) + previous_fact_feedback(str(d['msgid']), fingerprint)
         checkpoint = draft_checkpoint(str(d["msgid"]))
-        draft = load_draft_checkpoint(checkpoint, fingerprint)
+        pending = load_draft_checkpoint(checkpoint, fingerprint, with_route=True)
+        first = pending["attempt"] - 1 if pending else 0
         repair_draft = None
-        for attempt in range(2):
+        for attempt in range(first, 2):
             repairing = bool(repair_model and attempt)
+            model = repair_model if repairing else MODEL
             selected_ask = functools.partial(ask, model=repair_model) if repairing else ask
 
             if out.exists():
                 with _lock:_n["skip"]+=1; return
-            resumed = attempt == 0 and draft is not None
+            resumed = attempt == first and pending is not None
             if resumed:
-                md = draft
+                if pending["model"] != model:
+                    raise RuntimeError("pass_b_checkpoint_route_changed")
+                md = pending["draft"]
             else:
                 revision_prompt = prompt
                 revision_system = SYSTEM
@@ -429,7 +456,7 @@ def do_one(d, metadata=None, source=None):
             try:
                 md = format_page(md, out)
                 validate_page(md, raw, d)
-                save_draft_checkpoint(checkpoint, fingerprint, md)
+                save_draft_checkpoint(checkpoint, fingerprint, md, attempt=attempt + 1, model=model)
                 review_options = {"caller": selected_ask} if repairing else {}
                 try:
                     review = review_page(md, raw, d, **review_options)

@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 from pathlib import Path
 import signal
 from signal import getsignal, signal as set_signal
@@ -628,6 +629,9 @@ def main():
     except BlockingIOError:
         lock.close()
         return 75
+    # All serial children inherit this identifier. A later invocation receives
+    # a fresh probe opportunity; a Fetch failure cannot suspend chat, or vice versa.
+    os.environ['TRADING_DEEPSEEK_BATCH'] = secrets.token_hex(16)
     receipt = {'job': args.job, 'started_at': dt.datetime.now(dt.timezone.utc).isoformat(),
                'status': 'running', 'published': args.publish, 'sources_only': args.sources_only,
                'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'code_sha256': code_digest()}
@@ -644,6 +648,13 @@ def main():
     except Exception as exc:
         receipt.update(status='failed', reason=str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
         code = 1
+    from _deepseek import billing_paused
+    paused = [name for name in ('chat', 'fetch') if billing_paused(name)]
+    if paused:
+        receipt['deferred_after_402'] = paused
+        if code == 0:
+            receipt['status'] = 'partial' if args.publish else 'failed'
+            code = 2 if args.publish else 1
     receipt.update(finished_at=dt.datetime.now(dt.timezone.utc).isoformat(), head=git('rev-parse', 'HEAD').strip())
     atomic(path, receipt)
     print(json.dumps(receipt))

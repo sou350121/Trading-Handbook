@@ -335,7 +335,10 @@ def fetch_deadline():
 
 def fetch_markdown(article):
     """One paid Fetch attempt, never Search, with independently bound metadata."""
+    from _deepseek import _key, billing_paused, pause_after_402
     evidence = official_album_evidence(article)
+    if billing_paused('fetch'):
+        raise RuntimeError('deepseek_fetch_deferred_after_402')
     identity = (str(article['msgid']), str(article['itemidx']))
     global _fetch_calls
     with _lock:
@@ -346,7 +349,6 @@ def fetch_markdown(article):
     try:
         with fetch_deadline():
             started = time.monotonic()
-            from _deepseek import _key
             req = urllib.request.Request(FETCH_ENDPOINT,
                 data=json.dumps({'url': article['url']}).encode('utf-8'),
                 headers={'Content-Type': 'application/json', 'Accept': 'application/json'}, method='POST')
@@ -405,6 +407,8 @@ def fetch_markdown(article):
                 raise ValueError('official_album_evidence_changed')
             return title, article['date'], body, evidence
     except urllib.error.HTTPError as error:
+        if error.code == 402:
+            pause_after_402('fetch')
         raise RuntimeError('deepseek_fetch_http_' + str(error.code)) from None
     except Exception:
         # Neither provider bodies, key-loader errors nor URLs belong in the log.

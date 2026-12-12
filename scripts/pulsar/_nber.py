@@ -7,6 +7,7 @@ No retrieval timestamp, DOI registration date or paper-number estimate is used.
 import datetime as dt
 import hashlib
 import html
+import json
 import re
 import time
 import urllib.error
@@ -129,14 +130,19 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
         rss_ids.add(paper)
         rss_title = entry.findtext('title', '')
         # NBER's RSS appends its author list using this explicit separator.
-        if ' -- by ' in rss_title:
-            rss_title, rss_authors = rss_title.rsplit(' -- by ', 1)
-            if normalize(rss_authors) != normalize(refs[paper]['author']):
-                raise ValueError('nber_rss_author_mismatch')
+        if ' -- by ' not in rss_title:
+            raise ValueError('nber_rss_author_missing')
+        rss_title, rss_authors = rss_title.rsplit(' -- by ', 1)
+        if not normalize(rss_authors) or not normalize(refs[paper]['author']):
+            raise ValueError('nber_rss_author_missing')
+        if normalize(rss_authors) != normalize(refs[paper]['author']):
+            raise ValueError('nber_rss_author_mismatch')
         if normalize(rss_title) != normalize(refs[paper]['title']):
             raise ValueError('nber_rss_title_mismatch')
     cutoff = today - dt.timedelta(days=days)
     recent = [row for row in refs.values() if cutoff.isoformat() <= row['issue_date'] <= today.isoformat()]
+    if any(not normalize(row['author']) for row in recent):
+        raise ValueError('nber_metadata_author_missing')
     proof = {'metadata_source': REF, 'date_source': DATES, 'identity_crosscheck': RSS,
              'documentation': DOCS, 'metadata_sha256': hashlib.sha256(ref_body).hexdigest(),
              'date_sha256': hashlib.sha256(date_body).hexdigest(),
@@ -166,6 +172,7 @@ def fetch(feed, days):
               # Preserve the historical RSS URL identity for seen-set compatibility.
               'link': 'https://www.nber.org/papers/' + row['paper'] + '#fromrss',
               'date': row['issue_date'], 'date_source': DATES,
-              'metadata_source': REF, 'metadata_sha256': proof['metadata_sha256']}
+              'metadata_source': REF, 'metadata_sha256': proof['metadata_sha256'],
+              'record_sha256': hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()}
              for row in rows]
     return items, proof
