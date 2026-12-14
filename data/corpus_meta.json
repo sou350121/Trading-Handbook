@@ -9040,6 +9040,26 @@
     }
   },
   {
+    "pos": 452,
+    "msgid": "2247495065",
+    "title": "Bryan Kelly  & Dacheng Xiu 新作 | 预期收益与大语言模型",
+    "zone": "llm-agentic",
+    "rating": "⚡",
+    "page_worthy": true,
+    "slug": "economic-embeddings-ose-rie",
+    "dup_of": null,
+    "framework": "Economic Embeddings（OSE与RIE）",
+    "venue": null,
+    "arxiv": null,
+    "axes": {
+      "data": "文本另类",
+      "horizon": "日频波段",
+      "paradigm": "监督回归",
+      "alpha": "端到端表征",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
     "pos": 100000,
     "msgid": "arxiv_2611.22604",
     "title": "Beyond Strike Remapping: Conditional-Gamma Pricing of Leveraged ETF Options under Local Volatility",
