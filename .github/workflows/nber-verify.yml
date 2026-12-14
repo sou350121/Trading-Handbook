@@ -1,0 +1,28 @@
+name: NBER official metadata verification
+on:
+  push:
+    branches: [verify/nber-20261214]
+    paths: [.github/workflows/nber-verify.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate official files with the published verifier
+        shell: bash
+        run: |
+          set -eu
+          curl --proto '=https' --fail --silent --show-error --max-time 25 -o _nber.py https://raw.githubusercontent.com/sou350121/Trading-Handbook/a8a02c906aebee862b4f48a8bf02f3b2269d442e/scripts/pulsar/_nber.py
+          echo "b24ee1d4918e5c5d7fb49dd6ab61d1d10d80ab6dea764a69eae3d0c8a16b3d88  _nber.py" | sha256sum -c
+          python3 -B - <<'PY'
+          import _nber as n
+          import json, sys
+          try:
+              _, proof = n.fetch({'id':'nber','name':'NBER'}, 14)
+          except n.SourceFailure as error:
+              print(json.dumps(error.receipt, sort_keys=True))
+              sys.exit(1)
+          print(json.dumps(proof, sort_keys=True))
+          PY
