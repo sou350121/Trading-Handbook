@@ -266,8 +266,9 @@ def fetch_feed(feed, days):
             return [], 'official-publication-verification-failed'
     if feed['id'] == 'nber':
         try:
-            import _nber
-            items, proof = _nber.fetch(feed, days)
+            import _nber_listing
+            items, proof = _nber_listing.fetch(
+                feed, days, lambda data: _health.atomic(DATA / 'health/nber-listing-incomplete.json', data))
             _health.atomic(DATA / 'health/nber-provenance.json', proof)
             _health.atomic(DATA / 'health/feed-nber.json', {
                 **proof, 'status': 'verified',
@@ -462,8 +463,8 @@ def render_weekly(week_key, items, feeds, failed_feeds=()):
                  "量化从业者博客/机构精选 · 仅标题+链接+我们的一句话解读（不转载正文）")
     lines.append("")
     if any(it['feed_id'] == 'nber' for it in items):
-        lines.append('NBER 題名與發布日期取自[官方結構化元資料](https://www.nber.org/research/data/nber-working-papers-and-chapters-metadata)，'
-                     '並核對官方日期表與現行 RSS；元資料收錄不代表已讀論文全文。')
+        lines.append('NBER 僅核對書目，未據此宣稱讀過全文。來源為[官方書目與日期表](https://www.nber.org/research/data/nber-working-papers-and-chapters-metadata)與 RSS，'
+                     '或[官方論文清單](https://www.nber.org/papers)與逐篇引用資料。')
         lines.append('')
     if any(it['feed_id'] == 'validea-excess-returns' for it in items):
         lines.append('Validea / Excess Returns 為主站連結的官方訪談節目；只提供題名層主題導覽，'

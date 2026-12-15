@@ -94,7 +94,8 @@ class NberReceipts(unittest.TestCase):
             old.write_text('{"old_verified":true}')
             seen = data / 'radar_prac_seen.json'
             seen.write_text('["existing"]')
-            with patch.object(radar, 'DATA', data), patch.object(_nber, 'fetch',
+            with patch.object(_nber, 'get', side_effect=URLError('offline')), \
+                    patch.object(radar, 'DATA', data), patch.object(_nber, 'fetch',
                     side_effect=_nber.SourceFailure(URLError('private-response-sentinel'), _nber.REF)), \
                     contextlib.redirect_stderr(io.StringIO()):
                 items, status = radar.fetch_feed(self.feed, 14)
