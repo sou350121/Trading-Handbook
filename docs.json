@@ -587,6 +587,7 @@
               "foundations/evaluation-benchmarks/autonomous-quant-researcher.md",
               "foundations/evaluation-benchmarks/base-rate-honest-benchmark.md",
               "foundations/evaluation-benchmarks/bayes-stein-shrinkage.md",
+              "foundations/evaluation-benchmarks/calibration-mirage.md",
               "foundations/evaluation-benchmarks/cost-aware-execution-filter.md",
               "foundations/evaluation-benchmarks/do-time-series-foundation-models-forecast-index-futures-returns-a-preregistered-evaluation-of-models-metrics-and-input-representations.md",
               "foundations/evaluation-benchmarks/factorbench.md",
