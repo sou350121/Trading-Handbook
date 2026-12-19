@@ -2,7 +2,7 @@
 
 > **收錄**：限价订单簿(LOB)建模、订单流信号、做市策略、高频套利、微观流动性与价格形成机制
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：58 篇（54 篇成解構頁）
+> **本 zone 現有**：59 篇（54 篇成解構頁）
 
 ## 解構清單
 
@@ -31,6 +31,7 @@
 | [JF | 消失的指数效应](vanishing-index-effect.md) | ⚡ | JF | 本文实证发现S&P 500指数纳入/剔除的异常回报近十年趋零，主因是指数迁移抵消需求冲击及市场流 |
 | [EDGE](edge.md) | ⚡ | JFE | 提出基于日频OHLC的EDGE估计量，通过GMM动态组合矩条件，解决传统低频价差估计的偏差与高方 |
 | [Stochastic Optimal Control with Reputation Gates](stochastic-optimal-control-with-reputation-gates.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.11328) | 构建含声誉反馈的OTC做市随机控制模型，揭示报价策略在声誉积累与变现间的动态权衡及双稳态现象。 |
+| TickSSM 3 | 🔧 | [arXiv](https://arxiv.org/abs/2612.26164) | TickSSM 3：连续时间订单流基础模型，嵌套六档期限决策头+融合Triton扫描，零样本多市 |
 | [OrderFlowDiT](orderflowdit.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.22727) | 用条件扩散Transformer生成未来五分钟买卖盘量价场，并加无偏非平衡最优传输辅助损失，配合 |
 | [Queue-Sensitive Propagator Model](queue-sensitive-propagator-model.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.38442) | 用队列敏感的传播子模型校准被动市场冲击，把价格拆成传播子项与队列加权订单流失衡项。 |
 | [self-financing continuation-value reset controller + matched attribution benchmark](self-financing-continuation-value-reset-controller-matched-attribution-benchmark.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.10372) | 构建自融资库存控制框架与归因基准；在合成RFQ做市中对比延续值重置规则与常规带宽控制器，发现后者 |

@@ -2,7 +2,7 @@
 
 > **收錄**：均值方差/风险平价/Black-Litterman、稀疏优化、执行算法(VWAP/冲击成本)、多资产轮动与战术配置
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：66 篇（62 篇成解構頁）
+> **本 zone 現有**：67 篇（62 篇成解構頁）
 
 ## 解構清單
 
@@ -25,6 +25,7 @@
 | [Pauli Correlation Encoding (PCE / dPCE)](pauli-correlation-encoding-pce-dpce.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.32769) | 把Pauli关联编码(PCE)图割选股从单次静态快照推进到滚动重估的流式调仓，并在数千资产上对比 |
 | [Objective Diversification + ExtraTrees 排序组合](objective-diversification-extratrees.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.10333) | 用最小方差、LAD、下行半方差、分位数与ES五种目标各自的滚动对冲比率作为候选，再用多输出Ext |
 | [Signed Trust (Safe/Follow/Reverse) Controller](signed-trust-safe-follow-reverse-controller.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04826) | 用 Safe/Follow/Reverse 三动作在线学习控制器安全使用不可信预测，配双重证书， |
+| Isotropic-Mean / IRMV (Basis Immunity 框架) | 🔧 | [arXiv](https://arxiv.org/abs/2612.26674) | 在白化坐标下用一个矩阵统一均值方差、特征风险平价、主组合与各向同性配置，构建二者之间可调的风险— |
 | [G-PWNPM](g-pwnpm.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.29552) | 提出门控收益加权净收益最大化，在线组合选择中按预测可靠性调仓并集成专家，降低交易成本。 |
 | [ST-GAT-NCO](st-gat-nco.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.19903) | 将动态时空图注意力网络与下行NCO结合，用于多资产战术配置。 |
 | [Asym-Sticky-NCO](asym-sticky-nco.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.05310) | 提出非对称下行风险NCO+粘性HMM的行业轮动框架，降低回撤与换手。 |

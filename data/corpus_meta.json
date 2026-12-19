@@ -9281,6 +9281,26 @@
   },
   {
     "pos": 100000,
+    "msgid": "arxiv_2612.28838",
+    "title": "Undated but Datable: Masked Bond-Market News and the Limits of LLM Backtests",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "undated-but-datable-masked-bond-market-news-and-the-limits-of-llm-backtests",
+    "dup_of": null,
+    "framework": null,
+    "venue": null,
+    "arxiv": "2612.28838",
+    "axes": {
+      "data": "文本另类",
+      "horizon": "中长周期",
+      "paradigm": "生成式大模型",
+      "alpha": "风险择时",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100000,
     "msgid": "arxiv_2611.10956",
     "title": "Risk-Sensitive Reinforcement Learning for an Options Market Maker: An Empirical Study with Real S&P 500 Options",
     "zone": "reinforcement-learning",
@@ -9741,6 +9761,26 @@
   },
   {
     "pos": 100001,
+    "msgid": "arxiv_2612.28139",
+    "title": "Calibrating Local Rough Volatility Models: A Lifted Optimal-Transport Formulation Solved by Neural Operators",
+    "zone": "unsorted",
+    "rating": "🔧",
+    "page_worthy": false,
+    "slug": "physics-informed-deeponet-lifted-local-rough-heston-semimartingale-optimal-transport",
+    "dup_of": null,
+    "framework": "Physics-informed DeepONet + lifted local rough Heston (semimartingale optimal transport)",
+    "venue": null,
+    "arxiv": "2612.28139",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "监督回归",
+      "alpha": "风险择时",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100001,
     "msgid": "arxiv_2611.26716",
     "title": "Are Calibrated Decision Models Calibrated on Markets? Geolocated News, Markov Switching and a System One Model for Nasdaq-100 Allocation",
     "zone": "portfolio-optimization",
@@ -10181,6 +10221,26 @@
   },
   {
     "pos": 100002,
+    "msgid": "arxiv_2612.27852",
+    "title": "Beyond Numerical Accuracy: Assessing the Temporal Resolution of LLM Recall in Government Bond Yields",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "rcrt-resolution-calibrated-recall-test",
+    "dup_of": null,
+    "framework": "RCRT (Resolution-Calibrated Recall Test)",
+    "venue": null,
+    "arxiv": "2612.27852",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "跨周期",
+      "paradigm": "生成式大模型",
+      "alpha": "风险择时",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100002,
     "msgid": "arxiv_2610.30557",
     "title": "Governed Self-Evolution for Autonomous Investing: A Multi-Agent LLM System with an Invariant Core",
     "zone": "llm-agentic",
@@ -10216,6 +10276,26 @@
       "horizon": "日频波段",
       "paradigm": "监督回归",
       "alpha": "因子挖掘",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100003,
+    "msgid": "arxiv_2612.26674",
+    "title": "On the Geometry of Signal-Driven Allocations: Between Mean-Variance and Isotropy",
+    "zone": "portfolio-optimization",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "isotropic-mean-irmv-basis-immunity",
+    "dup_of": null,
+    "framework": "Isotropic-Mean / IRMV (Basis Immunity 框架)",
+    "venue": null,
+    "arxiv": "2612.26674",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "跨周期",
+      "paradigm": "监督回归",
+      "alpha": "组合执行优化",
       "autonomy": "人机协同可解释"
     }
   },
@@ -10841,6 +10921,26 @@
   },
   {
     "pos": 100004,
+    "msgid": "arxiv_2612.26164",
+    "title": "TickSSM 3: Nested Multi-Horizon Order-Flow Forecasting with Fused Continuous-Time Scans",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "tickssm-3",
+    "dup_of": null,
+    "framework": "TickSSM 3",
+    "venue": null,
+    "arxiv": "2612.26164",
+    "axes": {
+      "data": "微观盘口",
+      "horizon": "高频日内",
+      "paradigm": "监督回归",
+      "alpha": "端到端表征",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100004,
     "msgid": "arxiv_2610.22727",
     "title": "OrderFlowDiT: Transport-Regularized Diffusion Transformer for Probabilistic Limit-Order Supply Forecasting",
     "zone": "market-microstructure",
@@ -11097,6 +11197,26 @@
       "paradigm": "监督回归",
       "alpha": "组合执行优化",
       "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100005,
+    "msgid": "arxiv_2612.26143",
+    "title": "Sequential Admission and Predictive Participation of Symbolic Rules in Self-Evolving Agents under Delayed Feedback",
+    "zone": "factor-mining",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "martingale-cegar",
+    "dup_of": null,
+    "framework": "Martingale-CEGAR",
+    "venue": null,
+    "arxiv": "2612.26143",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "日频波段",
+      "paradigm": "元学习搜索",
+      "alpha": "因子挖掘",
+      "autonomy": "Agent自主演进"
     }
   },
   {

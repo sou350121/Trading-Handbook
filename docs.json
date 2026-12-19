@@ -461,6 +461,7 @@
               "foundations/factor-mining/lineageevo.md",
               "foundations/factor-mining/llm-factor-lab.md",
               "foundations/factor-mining/llm-mcts-alpha-mining.md",
+              "foundations/factor-mining/martingale-cegar.md",
               "foundations/factor-mining/miqubo.md",
               "foundations/factor-mining/mixture-decoupled.md",
               "foundations/factor-mining/mlp.md",
@@ -612,6 +613,7 @@
               "foundations/evaluation-benchmarks/qbx.md",
               "foundations/evaluation-benchmarks/quantbench.md",
               "foundations/evaluation-benchmarks/rare-replay-smscp.md",
+              "foundations/evaluation-benchmarks/rcrt-resolution-calibrated-recall-test.md",
               "foundations/evaluation-benchmarks/reasoning-budget-value-framework.md",
               "foundations/evaluation-benchmarks/retrospective-analysis-of-team-following-trading-profitability-in-pumpfun-meme-coins-using-funding-networks.md",
               "foundations/evaluation-benchmarks/robustipy.md",
@@ -690,7 +692,8 @@
               "radar/journals/2026-W47.md",
               "radar/journals/2026-W48.md",
               "radar/journals/2026-W49.md",
-              "radar/journals/2026-W50.md"
+              "radar/journals/2026-W50.md",
+              "radar/journals/2026-W51.md"
             ]
           },
           {
@@ -705,7 +708,8 @@
               "radar/arxiv/2026-W47.md",
               "radar/arxiv/2026-W48.md",
               "radar/arxiv/2026-W49.md",
-              "radar/arxiv/2026-W50.md"
+              "radar/arxiv/2026-W50.md",
+              "radar/arxiv/2026-W51.md"
             ]
           },
           {
@@ -722,7 +726,8 @@
               "radar/practitioner/2026-W47.md",
               "radar/practitioner/2026-W48.md",
               "radar/practitioner/2026-W49.md",
-              "radar/practitioner/2026-W50.md"
+              "radar/practitioner/2026-W50.md",
+              "radar/practitioner/2026-W51.md"
             ]
           }
         ]
