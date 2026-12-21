@@ -396,6 +396,7 @@
               "foundations/market-microstructure/phase-diagram-abm-with-null-artefact-discipline.md",
               "foundations/market-microstructure/propagator-model-wiener-hopf-deconvolution.md",
               "foundations/market-microstructure/pvar.md",
+              "foundations/market-microstructure/pvslob-vglob-sal.md",
               "foundations/market-microstructure/queue-sensitive-propagator-model.md",
               "foundations/market-microstructure/rolling-intrinsic-distributional-forecasts.md",
               "foundations/market-microstructure/self-financing-continuation-value-reset-controller-matched-attribution-benchmark.md",
