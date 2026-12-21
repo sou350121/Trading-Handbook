@@ -9100,6 +9100,26 @@
     }
   },
   {
+    "pos": 455,
+    "msgid": "2247495088",
+    "title": "富国银行 | 超越 DeepLOB：限价订单簿预测的三项架构改进",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "pvslob-vglob-sal",
+    "dup_of": null,
+    "framework": "PVSLOB / VGLOB / SAL",
+    "venue": null,
+    "arxiv": null,
+    "axes": {
+      "data": "微观盘口",
+      "horizon": "高频日内",
+      "paradigm": "监督回归",
+      "alpha": "端到端表征",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
     "pos": 100000,
     "msgid": "arxiv_2611.22604",
     "title": "Beyond Strike Remapping: Conditional-Gamma Pricing of Leveraged ETF Options under Local Volatility",
