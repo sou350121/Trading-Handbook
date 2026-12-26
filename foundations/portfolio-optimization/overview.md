@@ -2,7 +2,7 @@
 
 > **收錄**：均值方差/风险平价/Black-Litterman、稀疏优化、执行算法(VWAP/冲击成本)、多资产轮动与战术配置
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：67 篇（63 篇成解構頁）
+> **本 zone 現有**：68 篇（63 篇成解構頁）
 
 ## 解構清單
 
@@ -27,6 +27,7 @@
 | [Signed Trust (Safe/Follow/Reverse) Controller](signed-trust-safe-follow-reverse-controller.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04826) | 用 Safe/Follow/Reverse 三动作在线学习控制器安全使用不可信预测，配双重证书， |
 | [Isotropic-Mean / IRMV (Basis Immunity 框架)](isotropic-mean-irmv-basis-immunity.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.26674) | 在白化坐标下用一个矩阵统一均值方差、特征风险平价、主组合与各向同性配置，构建二者之间可调的风险— |
 | [G-PWNPM](g-pwnpm.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.29552) | 提出门控收益加权净收益最大化，在线组合选择中按预测可靠性调仓并集成专家，降低交易成本。 |
+| NC-Sinkhorn | 🔧 | [arXiv](https://arxiv.org/abs/2612.40052) | 提出NC-Sinkhorn，首个可扩展非保守最优传输求解器，处理边相关质量耗散，并用于含税费的组 |
 | [ST-GAT-NCO](st-gat-nco.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.19903) | 将动态时空图注意力网络与下行NCO结合，用于多资产战术配置。 |
 | [Asym-Sticky-NCO](asym-sticky-nco.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.05310) | 提出非对称下行风险NCO+粘性HMM的行业轮动框架，降低回撤与换手。 |
 | [Wasserstein DRO penalised mean–variance](wasserstein-dro-penalised-mean-variance.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.30046) | 证明长仓惩罚型Wasserstein稳健均值方差中，半径在单纯形上只等价于有效持仓数（宽度），并 |

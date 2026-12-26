@@ -383,6 +383,7 @@
               "foundations/market-microstructure/hawkes-1ms.md",
               "foundations/market-microstructure/hawkes-lob-ppo-sil.md",
               "foundations/market-microstructure/hlob.md",
+              "foundations/market-microstructure/how-fair-can-auto-deleveraging-be-without-increasing-risk.md",
               "foundations/market-microstructure/jax-lob.md",
               "foundations/market-microstructure/l2-liquidity-state-transition.md",
               "foundations/market-microstructure/lob.md",
@@ -459,6 +460,7 @@
               "foundations/factor-mining/global-seasonality-factor.md",
               "foundations/factor-mining/hf9-post-adaptive-lasso.md",
               "foundations/factor-mining/hppo-to.md",
+              "foundations/factor-mining/kernel-conditional-factor-model.md",
               "foundations/factor-mining/lineageevo.md",
               "foundations/factor-mining/llm-factor-lab.md",
               "foundations/factor-mining/llm-mcts-alpha-mining.md",
@@ -696,7 +698,8 @@
               "radar/journals/2026-W48.md",
               "radar/journals/2026-W49.md",
               "radar/journals/2026-W50.md",
-              "radar/journals/2026-W51.md"
+              "radar/journals/2026-W51.md",
+              "radar/journals/2026-W52.md"
             ]
           },
           {
@@ -712,7 +715,8 @@
               "radar/arxiv/2026-W48.md",
               "radar/arxiv/2026-W49.md",
               "radar/arxiv/2026-W50.md",
-              "radar/arxiv/2026-W51.md"
+              "radar/arxiv/2026-W51.md",
+              "radar/arxiv/2026-W52.md"
             ]
           },
           {
@@ -730,7 +734,8 @@
               "radar/practitioner/2026-W48.md",
               "radar/practitioner/2026-W49.md",
               "radar/practitioner/2026-W50.md",
-              "radar/practitioner/2026-W51.md"
+              "radar/practitioner/2026-W51.md",
+              "radar/practitioner/2026-W52.md"
             ]
           }
         ]

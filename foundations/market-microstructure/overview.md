@@ -2,7 +2,7 @@
 
 > **收錄**：限价订单簿(LOB)建模、订单流信号、做市策略、高频套利、微观流动性与价格形成机制
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：60 篇（55 篇成解構頁）
+> **本 zone 現有**：61 篇（56 篇成解構頁）
 
 ## 解構清單
 
@@ -45,6 +45,7 @@
 | [L2 Liquidity-State Transition](l2-liquidity-state-transition.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.09230) | 在加密期货事件窗口内，预事件L2流动性状态是预测后事件流动性的首要信号，订单流仅具增量价值。 |
 | [Two-trader two-period perfect Bayesian equilibrium (private inventory inference)](two-trader-two-period-perfect-bayesian-equilibrium-private-inventory-inference.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.11507) | 构建两名套利者的两期完美贝叶斯均衡，量化在指数调整前修正错误预测的价值，并用MSCI十五个复核周 |
 | [State-Dependent Hawkes Process (SDHP)](state-dependent-hawkes-process-sdhp.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23619) | 用状态依赖多元Hawkes建模日内电力市场季度与小时合约的跨产品订单流和流动性依赖。 |
+| [How Fair Can Auto-Deleveraging](how-fair-can-auto-deleveraging-be-without-increasing-risk.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.40535) | 在给定交易所风险上限下，用凸优化最小化按仓位加权的减仓比例方差，得到最公平的自动减仓规则，并以H |
 | [扩展对数指数族（path-independent ADL rules）](path-independent-adl-rules.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.26623) | 用公理化方法刻画自动减仓(ADL)规则，证明路径无关性导出扩展对数指数族，并在 Hyperliq |
 | [Concave-impact / Hurst-scaled execution framework](concave-impact-hurst-scaled-execution-framework.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.23749) | 以交易已实现盈亏的夏普比率内生决定执行时长，并在凹幂律冲击与Hurst缩放价格下用凸优化导出闭式 |
 | [Common shock multivariate Hawkes processes](common-shock-multivariate-hawkes-processes.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.11615) | 提出带随机跳跃与延迟共同冲击的多元Hawkes模型，证明各采样尺度下经验协变的显式极限，并用矩估 |

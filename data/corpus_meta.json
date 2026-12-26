@@ -9540,6 +9540,26 @@
     }
   },
   {
+    "pos": 100000,
+    "msgid": "arxiv_2612.41421",
+    "title": "Learning to Trade Efficiently with Financial World Models",
+    "zone": "reinforcement-learning",
+    "rating": "⚡",
+    "page_worthy": true,
+    "slug": "lejepa-wm",
+    "dup_of": null,
+    "framework": "LeJEPA-WM",
+    "venue": null,
+    "arxiv": "2612.41421",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "强化学习",
+      "alpha": "端到端表征",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
     "pos": 100001,
     "msgid": "arxiv_2610.30564",
     "title": "When News Gets Old: Portfolio Allocation with Reinforcement Learning and Large Language Models",
@@ -9881,6 +9901,26 @@
   },
   {
     "pos": 100001,
+    "msgid": "arxiv_2612.40535",
+    "title": "How Fair Can Auto-Deleveraging Be Without Increasing Risk?",
+    "zone": "market-microstructure",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "how-fair-can-auto-deleveraging-be-without-increasing-risk",
+    "dup_of": null,
+    "framework": null,
+    "venue": null,
+    "arxiv": "2612.40535",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "监督回归",
+      "alpha": "组合执行优化",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100001,
     "msgid": "arxiv_2611.19937",
     "title": "AllocFlow: End-to-End Portfolio Trading Action Generation from Raw Market Data",
     "zone": "reinforcement-learning",
@@ -10137,6 +10177,26 @@
       "paradigm": "监督回归",
       "alpha": "组合执行优化",
       "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100002,
+    "msgid": "arxiv_2612.40490",
+    "title": "Measure, Then Decide: Small Vision-Language Models for Reading Charts",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "measure-then-decide",
+    "dup_of": null,
+    "framework": "Measure, Then Decide",
+    "venue": null,
+    "arxiv": "2612.40490",
+    "axes": {
+      "data": "多模态",
+      "horizon": "高频日内",
+      "paradigm": "生成式大模型",
+      "alpha": "风险择时",
+      "autonomy": "人机协同可解释"
     }
   },
   {
@@ -10601,6 +10661,26 @@
   },
   {
     "pos": 100003,
+    "msgid": "arxiv_2612.40052",
+    "title": "Non-Conservative Sinkhorn: Optimal Transport with Dissipation",
+    "zone": "portfolio-optimization",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "nc-sinkhorn",
+    "dup_of": null,
+    "framework": "NC-Sinkhorn",
+    "venue": null,
+    "arxiv": "2612.40052",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "中长周期",
+      "paradigm": "监督回归",
+      "alpha": "组合执行优化",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100003,
     "msgid": "arxiv_2610.25756",
     "title": "Topological Compression of Prediction Market Belief States for Event Forecasting",
     "zone": "factor-mining",
@@ -10717,6 +10797,26 @@
       "paradigm": "监督回归",
       "alpha": "组合执行优化",
       "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100004,
+    "msgid": "arxiv_2612.39817",
+    "title": "Kernel conditional factor models",
+    "zone": "factor-mining",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "kernel-conditional-factor-model",
+    "dup_of": null,
+    "framework": "Kernel Conditional Factor Model",
+    "venue": null,
+    "arxiv": "2612.39817",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "中长周期",
+      "paradigm": "监督回归",
+      "alpha": "因子挖掘",
+      "autonomy": "人机协同可解释"
     }
   },
   {
@@ -11216,6 +11316,26 @@
       "horizon": "中长周期",
       "paradigm": "监督回归",
       "alpha": "组合执行优化",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100005,
+    "msgid": "arxiv_2612.38230",
+    "title": "Testing High-Dimensional Forecasts against Autoregressive Benchmarks",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "d-e",
+    "dup_of": null,
+    "framework": "d^E",
+    "venue": null,
+    "arxiv": "2612.38230",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "日频波段",
+      "paradigm": "监督回归",
+      "alpha": "风险择时",
       "autonomy": "人机协同可解释"
     }
   },
