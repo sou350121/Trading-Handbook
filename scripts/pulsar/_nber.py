@@ -108,7 +108,7 @@ def normalize(title):
     return re.sub(r'\W+', '', html.unescape(title)).casefold()
 
 
-def reconcile(ref_body, date_body, rss_body, days, today=None):
+def reconcile(ref_body, date_body, rss_body, days, today=None, *, confirm_listing=None):
     today = today or release_today()
     refs = table(ref_body, ['paper', 'author', 'title', 'issue_date', 'doi'])
     dates = table(date_body, ['paper', 'issue_date'])
@@ -165,12 +165,16 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
     monday = today - dt.timedelta(days=today.weekday() or 7)
     observed = {'calendar_as_of': today.isoformat(), 'last_completed_monday': monday.isoformat(),
                 'latest_catalog_issue_date': latest, 'latest_verified_issue_date': verified}
+    cutoff = today - dt.timedelta(days=days)
     if verified < latest:
-        raise ReleaseUnverified('nber_rss_behind_catalog', observed)
+        if confirm_listing is None:
+            raise ReleaseUnverified('nber_rss_behind_catalog', observed)
+        # A TSV issue date can precede public release. Never use an unlisted
+        # row to advance coverage. Require independent, current release evidence.
+        observed.update(confirm_listing(refs, rss_ids, cutoff, monday, verified, today))
     if dt.date.fromisoformat(verified) < monday - dt.timedelta(weeks=1):
         raise ReleaseUnverified('nber_release_currency_unverified', observed)
-    cutoff = today - dt.timedelta(days=days)
-    recent = [row for row in refs.values() if cutoff.isoformat() <= row['issue_date'] <= today.isoformat()]
+    recent = [row for row in refs.values() if cutoff.isoformat() <= row['issue_date'] <= verified]
     if any(not normalize(row['author']) for row in recent):
         raise ValueError('nber_metadata_author_missing')
     proof = {**observed, 'metadata_source': REF, 'date_source': DATES, 'identity_crosscheck': RSS,
@@ -179,7 +183,7 @@ def reconcile(ref_body, date_body, rss_body, days, today=None):
              'rss_sha256': hashlib.sha256(rss_body).hexdigest(),
              'working_papers': len(refs), 'rss_identities_verified': len(rss_ids),
              'future_catalog_entries_excluded': len(future_ids),
-             'window_start': cutoff.isoformat(), 'window_end': today.isoformat(),
+             'window_start': cutoff.isoformat(), 'window_end': observed.get('coverage_through', today.isoformat()),
              'recent': len(recent), 'scope': 'official w-series metadata, not full text'}
     return sorted(recent, key=lambda row: (row['issue_date'], row['paper'])), proof
 
@@ -192,11 +196,12 @@ def fetch(feed, days):
         except (OSError, ValueError) as error:
             raise SourceFailure(error, url) from None
     try:
-        rows, proof = reconcile(*bodies, days)
+        from _nber_listing import confirm_public_release
+        rows, proof = reconcile(*bodies, days, confirm_listing=confirm_public_release)
         # Guard against a valid-looking truncated official snapshot.
         if proof['working_papers'] < 10_000:
             raise ValueError('nber_metadata_snapshot_incomplete')
-    except (ValueError, ET.ParseError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, ET.ParseError) as error:
         raise SourceFailure(error, phase='crosscheck') from None
     items = [{'feed_id': feed['id'], 'feed_name': feed['name'], 'title': row['title'],
               # Preserve the historical RSS URL identity for seen-set compatibility.

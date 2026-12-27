@@ -269,6 +269,9 @@ def fetch_feed(feed, days):
             import _nber_listing
             items, proof = _nber_listing.fetch(
                 feed, days, lambda data: _health.atomic(DATA / 'health/nber-listing-incomplete.json', data))
+            if 'coverage_through' in proof:
+                for item in items:
+                    item['coverage_through'] = proof['coverage_through']
             _health.atomic(DATA / 'health/nber-provenance.json', proof)
             _health.atomic(DATA / 'health/feed-nber.json', {
                 **proof, 'status': 'verified',
@@ -591,6 +594,7 @@ def main():
     coverage_path = DATA / 'radar_prac_coverage_state.json'
     coverage = json.loads(coverage_path.read_bytes()) if coverage_path.exists() else {}
     progress = {}
+    through_by_feed = {}
     seen = set(load_json(SEEN_FILE, []))
     all_items = []
     failed_feeds = set()
@@ -604,6 +608,8 @@ def main():
         if len(_health.ERRORS) != errors_before:
             status = 'entry-verification-failed'
         if status == 'ok':
+            if fid == 'nber' and got:
+                through_by_feed[fid] = min(item.pop('coverage_through', today.isoformat()) for item in got)
             rows = {item['link']: item for item in got if link_hash(item['link']) not in seen}
             missing = {link: row for link, row in work['rows'].items()
                        if link not in rows and link_hash(link) not in seen}
@@ -714,7 +720,8 @@ def main():
     save_json(STATE_FILE, state)
     for fid, work in progress.items():
         if fid not in failed_feeds:
-            coverage[fid] = {'through': today.isoformat(), 'token': work['token']}
+            through = min(today.isoformat(), through_by_feed.get(fid, today.isoformat()))
+            coverage[fid] = {'through': through, 'token': work['token']}
     save_json(coverage_path, coverage)
 
     # 6) render weekly page (idempotent — full regenerate from week_items)

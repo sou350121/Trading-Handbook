@@ -40,7 +40,7 @@ class Meta(HTMLParser):
             self.tags[d.get('name')].append(d.get('content', ''))
 
 
-def listing(get, cutoff):
+def listing(get, cutoff, *, first_page=False):
     rows = {}
     total = None
     previous = None
@@ -63,7 +63,7 @@ def listing(get, cutoff):
             title = text(html.unescape(re.sub('<[^>]+>', '', r['title'])))
             require(title and authors and all(authors), 'empty')
             rows[path] = dict(title=title, authors=authors, month=first.isoformat(), new=r['newthisweek'])
-        if previous < cutoff.replace(day=1):
+        if first_page or previous < cutoff.replace(day=1):
             return total, rows
     raise ValueError('nber_listing_no_boundary')
 
@@ -83,6 +83,48 @@ def verify(path, r, body):
     day = dt.date.fromisoformat(dates[0].replace('/', '-'))
     require(day.replace(day=1).isoformat() == r['month'], 'month')
     return day
+
+
+def confirm_public_release(refs, rss_ids, cutoff, monday, verified, today):
+    # Prove the complete interval against BOTH TSVs (already reconciled).
+    # Require a stable first page spanning the issue window, including an
+    # older boundary. Never infer publication from paper IDs or a missing row.
+    get = primary.get
+    total, rows = listing(get, cutoff, first_page=True)
+    current = {p[8:] for p, v in rows.items() if v['new']}
+    require(current == rss_ids and current, 'rss_disagreement')
+    published = {pid for pid, v in refs.items() if cutoff.isoformat() <= v['issue_date'] <= verified}
+    shown = {p[8:] for p in rows}
+    require(shown <= refs.keys() and published <= shown, 'catalog_gap')
+    require(rows[next(reversed(rows))]['month'] <= cutoff.replace(day=1).isoformat()
+            and refs[next(reversed(rows))[8:]]['issue_date'] < cutoff.isoformat(), 'no_boundary')
+    hashes = {}
+    for path, row in rows.items():
+        ref = refs[path[8:]]
+        require(ref['issue_date'] <= verified, 'release_conflict')
+        require(primary.normalize(row['title']) == primary.normalize(ref['title'])
+                and primary.normalize(', '.join(row['authors'])) == primary.normalize(ref['author']),
+                'metadata_conflict')
+        if row['new']:
+            body = get(ROOT + path, 2000000)
+            day = verify(path, row, body)
+            require(day == monday and ref['issue_date'] <= day.isoformat(), 'week_conflict')
+            hashes[path] = hashlib.sha256(body).hexdigest()
+            time.sleep(.35)
+    # Ties at the tail can rotate *older* rows. Both snapshots must
+    # contain every in-window catalog identity and the same release set.
+    total2, again = listing(get, cutoff, first_page=True)
+    require(total == total2 and current == {p[8:] for p, v in again.items() if v['new']}
+            and all(again.get('/papers/'+p) == rows['/papers/'+p] for p in published | current)
+            and all(p[8:] in refs and refs[p[8:]]['issue_date'] <= verified for p in again)
+            and refs[next(reversed(again))[8:]]['issue_date'] < cutoff.isoformat()
+            and again[next(reversed(again))]['month'] <= cutoff.replace(day=1).isoformat(), 'drift')
+    deferred = {p:r['issue_date'] for p,r in refs.items()
+                if verified < r['issue_date'] <= today.isoformat()}
+    require(deferred and min(deferred.values()) > monday.isoformat(), 'unresolved_older_rows')
+    return dict(route='verified_public_release', listing_source=LIST, listing_sha256=digest(rows),
+                listing_total=total, second_listing_sha256=digest(again), page_hashes=hashes, public_release=monday.isoformat(),
+                coverage_through=verified, deferred_catalog_rows=deferred)
 
 
 def collect(feed, days, today, get):

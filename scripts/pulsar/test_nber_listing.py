@@ -41,6 +41,32 @@ class Listing(unittest.TestCase):
         self.assertEqual(proof['failures'], {})
         self.assertNotIn('rss_identities_verified', proof)
 
+    def test_dual_catalog_public_release(self):
+        refs = {r['url'][8:]: dict(issue_date='2026-10-01', title='A & B', author='Author')
+                for r in self.rows}
+        refs['w20000']['issue_date'] = '2026-12-11'
+        refs['w20001']['issue_date'] = '2026-11-27'
+        refs['w20100'] = dict(issue_date='2026-12-15', title='Deferred', author='Author')
+        def check():
+            with patch.object(n.primary, 'get', self.get), patch.object(n.time, 'sleep'):
+                return n.confirm_public_release(refs, {'w20000'}, dt.date(2026,11,27),
+                                                dt.date(2026,12,14), '2026-12-11', TODAY)
+        proof = check()
+        self.assertEqual(proof['deferred_catalog_rows'], {'w20100':'2026-12-15'})
+        self.assertEqual(proof['coverage_through'], '2026-12-11')
+        for k, val, reason in [('w20100','2026-12-10','catalog_gap'),
+                               ('w20100','2026-12-14','unresolved_older_rows'),
+                               ('w20001','2026-12-15','release_conflict')]:
+            with patch.dict(refs[k], issue_date=val), self.assertRaisesRegex(ValueError, reason):
+                check()
+        with patch.dict(refs['w20001'], author='Wrong'), self.assertRaisesRegex(ValueError,'metadata_conflict'):
+            check()
+        with patch.dict(self.rows[1], newthisweek=True), self.assertRaisesRegex(ValueError,'rss_disagreement'):
+            check()
+        self.modified = lambda b:b.replace(b'2026/12/14', b'2026/12/13')
+        with self.assertRaisesRegex(ValueError,'week_conflict'):
+            check()
+
     def test_duplicates(self):
         self.rows[-1] = self.rows[-2]
         with self.assertRaisesRegex(ValueError, 'identity'):
