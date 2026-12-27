@@ -391,6 +391,41 @@ def previous_fact_feedback(msgid, fingerprint):
         return ''
 
 
+def omit_ambiguous_deltas(draft):
+    """Edit only a new draft. An ambiguous derived difference is optional.
+
+    Keep both original cells AND the metric. Never interpret an extra digit in
+    a model name, parameter, footnote or time label as a measured value.
+    """
+    from _content_gate import NUMBER
+    lines = draft.splitlines(keepends=True)
+    in_table = False
+    fence = ''
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(('\x60\x60\x60', '~~~')):
+            marker = line.lstrip()[:3]
+            if not fence or marker == fence:
+                fence = '' if fence else marker
+            in_table = False
+            continue
+        cells = line.split('|')
+        if fence or len(cells) != 7 or cells[0].strip() or cells[-1].strip():
+            in_table = False
+            continue
+        if cells[5].strip() == 'Δ':
+            in_table = (cells[3].strip().startswith('前SOTA') and cells[4].strip() == '本方法'
+                        and i + 1 < len(lines)
+                        and bool(re.fullmatch(r'\s*\|(?:\s*:?-{3,}:?\s*\|){5}\s*', lines[i+1])))
+            continue
+        if not in_table or not re.fullmatch(r'\s*[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%|pp)?\s*', cells[5]):
+            continue
+        if any(len(NUMBER.findall(c)) != 1 or re.search(r'(?<!\d)\.\d', c)
+               for c in cells[3:5]):
+            cells[5] = ' — '
+            lines[i] = '|'.join(cells)
+    return ''.join(lines)
+
+
 def do_one(d, metadata=None, source=None):
     try:
         slug = slugify(d)
@@ -454,6 +489,8 @@ def do_one(d, metadata=None, source=None):
                 if repair_draft is not None:
                     md = apply_line_revision(repair_draft, md)
             try:
+                if not resumed:
+                    md = omit_ambiguous_deltas(md)
                 md = format_page(md, out)
                 validate_page(md, raw, d)
                 save_draft_checkpoint(checkpoint, fingerprint, md, attempt=attempt + 1, model=model)

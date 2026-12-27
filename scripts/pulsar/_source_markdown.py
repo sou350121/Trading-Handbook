@@ -74,11 +74,39 @@ def _tabular_percent_values(body):
     return found
 
 
+def _row_percent_values(body):
+    """Read an explicitly labelled percent row, never infer units by proximity."""
+    number = re.compile(r'[-−]?\d+(?:,\d{3})*(?:\.\d+)?')
+    # Require two adjacent, fully tab-delimited measures and a column
+    # heading. Never transfer a percent unit to Sharpe, t values or ratios.
+    lines = body.splitlines()
+    for i, heading in enumerate(lines[:-2]):
+        cols = heading.split('\t')
+        if not (3 <= len(cols) <= 20 and all(c.strip() for c in cols)
+                and len(set(cols)) == len(cols) and (not i or not lines[i-1].strip())):
+            continue
+        rows = []
+        for row in lines[i+1:i+3]:
+            name, *cells = [x.strip() for x in row.split('\t')]
+            if (not re.fullmatch(r'[A-Za-z][A-Za-z -]{1,60} \(%(?: a year| per year)?\)', name)
+                    or len(cells) + 1 != len(cols) or not all(number.fullmatch(x) for x in cells)):
+                break
+            rows.append((name, cells))
+        if len(rows) == 2 and rows[0][0] != rows[1][0]:
+            for _, cells in rows:
+                yield from (value + '%' for value in cells)
+
+
 def numeric_source_text(raw):
     body = raw['body']
     if raw.get('source_format') == 'markdown':
         return _visible(body)
     if raw.get('source_kind') == 'fulltext-html' and raw.get('extraction_version') in (5, 6):
+        # MathML alt text carries TeX grouping around literal thousands
+        # separators. Only an exact grouped integer part with a decimal
+        # fraction qualifies. Preserve the original sign, unit and precision.
+        body = re.sub(r'(?<![\w.,])[-−+]?[1-9]\d{0,2}(?:\{,\}\d{3})+\.\d+(?![\w.]|\{,\})',
+                      lambda m: m[0].replace('{,}', ','), body)
         # arXiv MathML alt text retains presentation macros around a literal %.
         # Recognize only numerical values, thin-space presentation, and the exact
         # roman-percent wrapper. Do not add units to plain numbers or decode text.
@@ -93,5 +121,5 @@ def numeric_source_text(raw):
         # This is a derived evidence view only. Never mutate the cached source.
         # Column alignment and explicit units are required; signs and precision
         # remain literal. Independent review still checks metric/time attribution.
-        return body + '\n' + '\n'.join(_tabular_percent_values(body))
+        return body + '\n' + '\n'.join(_tabular_percent_values(body) + list(_row_percent_values(body)))
     return body
