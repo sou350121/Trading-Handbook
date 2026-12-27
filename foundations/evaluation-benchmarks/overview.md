@@ -2,7 +2,7 @@
 
 > **收錄**：回测防穿越、样本外稳定性、过拟合检测、鲁棒性量化、公开基准(TFB/QuantBench)与模型衰减归因
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：53 篇（45 篇成解構頁）
+> **本 zone 現有**：53 篇（47 篇成解構頁）
 
 ## 解構清單
 
@@ -28,12 +28,12 @@
 | [Base-Rate-Honest Benchmark](base-rate-honest-benchmark.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.12248) | 本文指出股票方向预测中原始准确率易受牛市基线率误导，提出基于滚动验证与诚实基线的可复现评测协议， |
 | [A Methodologically Rigorous Be](a-methodologically-rigorous-benchmark-of-linear-regression-rnn-and-lstm-for-s-p-500-forecasting-identifying-sources-of-performance-inflation-in-financial-deeplearning.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.27978) | 在统一预处理与时间序评估下,对比线性回归、RNN、LSTM 预测标普500次日收盘,并审计文献中 |
 | [TabFM (Google Research)](tabfm-google-research.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.13550) | 把表格基础模型TabFM引入会计盈余方向预测，免训练免调参的上下文学习，AUC超过微调Llama |
-| d^E | 🔧 | [arXiv](https://arxiv.org/abs/2612.38230) | 提出修正的预测涵盖检验，解决自回归基准下高维预测样本外检验的偏误，在S&P 500已实现方差中区 |
+| [d^E](d-e.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.38230) | 提出修正的预测涵盖检验，解决自回归基准下高维预测样本外检验的偏误，在S&P 500已实现方差中区 |
 | [Rare replay / SMSCP](rare-replay-smscp.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04223) | 固定记忆预算下比较共形校准的残差保留策略，发现FIFO聚合覆盖近名义但压力态严重欠覆盖，提出状态 |
 | [Retrospective Analysis of Team](retrospective-analysis-of-team-following-trading-profitability-in-pumpfun-meme-coins-using-funding-networks.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.11436) | 用有向资金网络聚类出 Pump.fun 发币“团队”，在有限资金账户中复算事后跟随交易收益，并逐 |
 | [NoLBERT](nolbert.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.22745) | 构建时点NoLBERT新闻主题，严格样本外比较文本因子；最佳验证实验亏钱，组合未胜价格基准。 |
 | [QBX](qbx.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.10760) | 用类型化研究 API QBX 把 LLM 挖因子的每一步都记为可验证记录，提出过程、完整性和结果 |
-| Measure, Then Decide | 🔧 | [arXiv](https://arxiv.org/abs/2612.40490) | 让9–12B小VLM只读图测量价格位，再由代码套用固定交易规则，日内图表决策macro-F1达. |
+| [Measure, Then Decide](measure-then-decide.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.40490) | 让9–12B小VLM只读图测量价格位，再由代码套用固定交易规则，日内图表决策macro-F1达. |
 | [RCRT (Resolution-Calibrated Recall Test)](rcrt-resolution-calibrated-recall-test.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.27852) | 提出RCRT方法，用残差回归斜率测量LLM回溯历史国债收益率时的“时间分辨率”，揭示相同数值误差 |
 | [Prospective multi-channel wallet-group discovery](prospective-multi-channel-wallet-group-discovery.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.39458) | 用88小时pump.fun全量链上数据，前瞻性识别2.3万个钱包协同群组，验证其对价格路径与跟单 |
 | [Hybrid Quantum TCN](hybrid-quantum-tcn.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.10801) | 用六条件消融与等价检验审计混合量子TCN，发现量子层对日频选股无增益。 |
