@@ -407,6 +407,7 @@
               "foundations/market-microstructure/state-dependent-hawkes-process-sdhp.md",
               "foundations/market-microstructure/stochastic-optimal-control-with-reputation-gates.md",
               "foundations/market-microstructure/tick-size.md",
+              "foundations/market-microstructure/tickssm-3.md",
               "foundations/market-microstructure/tlob.md",
               "foundations/market-microstructure/two-trader-two-period-perfect-bayesian-equilibrium-private-inventory-inference.md",
               "foundations/market-microstructure/vanishing-index-effect.md",
