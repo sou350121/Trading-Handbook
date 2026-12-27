@@ -247,6 +247,7 @@
               "foundations/reinforcement-learning/irdpg.md",
               "foundations/reinforcement-learning/jax-lob.md",
               "foundations/reinforcement-learning/jaxmarl-hft.md",
+              "foundations/reinforcement-learning/lejepa-wm.md",
               "foundations/reinforcement-learning/llm-x.md",
               "foundations/reinforcement-learning/logic-q.md",
               "foundations/reinforcement-learning/macrohft.md",
