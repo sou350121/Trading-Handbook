@@ -86,7 +86,7 @@ def do_one(f):
         if len(rec.get("body", "")) < 300:
             raise ValueError("source_too_thin")
         repair_model = os.environ.get("TRADING_DEEPSEEK_REPAIR_MODEL", "").strip()
-        if repair_model not in ("", "deepseek-v4-pro"):
+        if repair_model not in ("", "deepseek-flash"):
             raise ValueError("unsupported_repair_model")
         deadline = time.monotonic() + 180
         prompt = build_prompt(rec)

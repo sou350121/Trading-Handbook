@@ -24,14 +24,14 @@ class RepairModelRoutingTests(unittest.TestCase):
     w.do_one(d,(meta,meta.read_bytes()),raw)
    return calls,(root/'foundations/methods/test.md').is_file()
  def test_configured_repair_routes_generation_and_independent_review(self):
-  calls,published=self.exercise('deepseek-v4-pro',True)
-  self.assertEqual(calls,[None,'deepseek-v4-pro','deepseek-v4-pro'])
+  calls,published=self.exercise('deepseek-flash',True)
+  self.assertEqual(calls,[None,'deepseek-flash','deepseek-flash'])
   self.assertTrue(published)
  def test_default_keeps_existing_route(self):
   calls,published=self.exercise('',True)
   self.assertEqual(calls,[None,None]);self.assertTrue(published)
  def test_good_first_draft_does_not_use_repair_model(self):
-  calls,published=self.exercise('deepseek-v4-pro',False)
+  calls,published=self.exercise('deepseek-flash',False)
   self.assertEqual(calls,[None]);self.assertTrue(published)
  def test_unknown_repair_model_fails_before_external_call(self):
   calls,published=self.exercise('unsupported-model',False)

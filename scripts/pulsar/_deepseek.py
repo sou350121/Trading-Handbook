@@ -178,7 +178,7 @@ def _collect_audit(resp, deadline, receipt):
 def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
         json_mode=False, retries=4, timeout=300, model=None, *, review_stream=False):
     selected = model or MODEL
-    if selected not in {'deepseek-flash', 'deepseek-v4-pro'}:
+    if selected != 'deepseek-flash':
         raise ValueError('unsupported_deepseek_model')
     if billing_paused('chat'):
         # No request, no HTTP attempt receipt, no charge.
@@ -188,12 +188,19 @@ def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
     payload = {'model': selected, 'messages': messages, 'temperature': temperature,
                'max_tokens': max(max_tokens, 16384) if thinking else max_tokens,
                'thinking': {'type': 'enabled' if thinking else 'disabled'}}
+    if thinking:
+        default = os.environ.get('TRADING_DEEPSEEK_EFFORT', 'high')
+        stage = 'REVIEW' if review_stream else 'REPAIR' if model is not None else 'PRIMARY'
+        effort = os.environ.get('TRADING_DEEPSEEK_' + stage + '_EFFORT', default)
+        if effort not in ('low', 'high', 'max'):
+            raise ValueError('unsupported_deepseek_effort')
+        payload['reasoning_effort'] = effort
     if json_mode:
         payload['response_format'] = {'type': 'json_object'}
     if review_stream:
         if not thinking or not json_mode:
             raise ValueError('review_requires_thinking_json')
-        payload.update(stream=True, stream_options={'include_usage': True}, reasoning_effort='high')
+        payload.update(stream=True, stream_options={'include_usage': True})
     encoded = json.dumps(payload).encode('utf-8')
     key = _key()
     deadline = time.monotonic() + timeout

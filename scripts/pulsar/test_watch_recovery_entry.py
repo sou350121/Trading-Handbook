@@ -6,4 +6,4 @@ class WatchRecoveryEntry(unittest.TestCase):
   commands=[(ast.literal_eval(n.args[0]),ast.literal_eval(n.args[1])) for n in calls if isinstance(n.args[0],ast.List) and all(isinstance(x,ast.Constant) for x in n.args[0].elts)]
   self.assertIn((['/bin/bash','scripts/pulsar/daily_update.sh'],1200),commands)
  def test_native_wrapper_retains_model_and_publication_contract(self):
-  text=(Path(__file__).parent/'daily_update.sh').read_text();self.assertIn('export TRADING_DEEPSEEK_REPAIR_MODEL=deepseek-v4-pro',text);self.assertIn('--job daily --publish --allow-verified-partial',text)
+  text=(Path(__file__).parent/'daily_update.sh').read_text();self.assertIn('export TRADING_DEEPSEEK_REPAIR_MODEL=deepseek-flash',text);self.assertIn('--job daily --publish --allow-verified-partial',text)

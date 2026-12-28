@@ -23,7 +23,7 @@ import test_review_resume as review_fixtures
 import test_classification_repair as classification_fixtures
 
 
-PRO = 'deepseek-v4-pro'
+REPAIR = 'deepseek-flash'
 
 
 class PassAContent(unittest.TestCase):
@@ -34,7 +34,7 @@ class PassAContent(unittest.TestCase):
         response.status = 200
         return response
 
-    def classify(self, first, second=None, model=PRO):
+    def classify(self, first, second=None, model=REPAIR):
         good = json.dumps(classification_fixtures.ClassificationRepair().valid())
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -54,8 +54,8 @@ class PassAContent(unittest.TestCase):
             return requests, (root / 'sample.json').exists()
 
     def test_only_invalid_stopped_inner_json_gets_one_configured_repair(self):
-        self.assertEqual(self.classify(self.envelope('{"zone":')), ([_deepseek.MODEL, PRO], True))
-        self.assertEqual(self.classify(self.envelope('{'), self.envelope('{')), ([_deepseek.MODEL, PRO], False))
+        self.assertEqual(self.classify(self.envelope('{"zone":')), ([_deepseek.MODEL, REPAIR], True))
+        self.assertEqual(self.classify(self.envelope('{'), self.envelope('{')), ([_deepseek.MODEL, REPAIR], False))
         self.assertEqual(self.classify(self.envelope('{'), model=''), ([_deepseek.MODEL], False))
 
     def test_http_402_envelope_json_and_incomplete_are_never_schema_repaired(self):
@@ -89,7 +89,7 @@ class BatchBilling(unittest.TestCase):
         # A different subprocess has no in-memory record.
         with patch.object(_deepseek, '_paused', set(), create=True):
             with self.assertRaisesRegex(RuntimeError, 'deferred_after_402'):
-                _deepseek.ask('fixture', model=PRO)
+                _deepseek.ask('fixture', model=REPAIR)
         self.assertEqual(self.opener.open.call_count, 1)
         self.assertEqual(self.stderr.getvalue().count('DEEPSEEK_CALL '), 1)
         self.assertFalse(_deepseek.billing_paused('fetch'))
@@ -148,7 +148,7 @@ class PassBRoute(unittest.TestCase):
         self.case = review_fixtures.ReviewResume()
         self.addCleanup(self.case.doCleanups)
         self.case.setUp()
-        self.env = patch.dict(os.environ, {'TRADING_DEEPSEEK_REPAIR_MODEL': PRO})
+        self.env = patch.dict(os.environ, {'TRADING_DEEPSEEK_REPAIR_MODEL': REPAIR})
         self.env.start()
         self.addCleanup(self.env.stop)
 
@@ -157,18 +157,18 @@ class PassBRoute(unittest.TestCase):
         first = Mock(return_value='{"passed":false,"issues":["condition omitted"]}')
         writer = Mock(side_effect=[c.md, c.md + '\nRevised text.', RuntimeError('deepseek_network_error')])
         c.run_writer(first, writer)
-        self.assertEqual([call.kwargs.get('model') for call in writer.call_args_list], [None, PRO, PRO])
+        self.assertEqual([call.kwargs.get('model') for call in writer.call_args_list], [None, REPAIR, REPAIR])
         self.assertEqual(first.call_count, 1)
         self.assertFalse(c.out.exists())
         return pb.load_draft_checkpoint(c.checkpoint, c.fingerprint())
 
-    def test_second_review_resumes_pro_exactly_once_and_validates_output(self):
+    def test_second_review_resumes_flash_exactly_once_and_validates_output(self):
         pending = self.interrupt_second()
         primary, pro = Mock(), Mock(return_value='{"passed":true,"issues":[]}')
         self.case.run_writer(primary, pro)
         primary.assert_not_called()
         self.assertEqual(pro.call_count, 1)
-        self.assertEqual(pro.call_args.kwargs['model'], PRO)
+        self.assertEqual(pro.call_args.kwargs['model'], REPAIR)
         self.assertEqual(pro.call_args.kwargs['timeout'], 300)
         self.assertEqual(json.loads(pro.call_args.args[0])['draft'], pending)
         self.assertEqual(self.case.out.read_bytes(), pending.encode())
@@ -181,9 +181,21 @@ class PassBRoute(unittest.TestCase):
         self.case.run_writer(primary, pro)
         primary.assert_not_called()
         self.assertEqual(pro.call_count, 1)
-        self.assertEqual(pro.call_args.kwargs['model'], PRO)
+        self.assertEqual(pro.call_args.kwargs['model'], REPAIR)
         self.assertFalse(self.case.out.exists())
         self.assertFalse(self.case.checkpoint.exists())
+
+    def test_legacy_draft_is_reviewed_once_only_by_flash(self):
+        c = self.case
+        c.md = pb.format_page(c.md,c.out)
+        pb.save_draft_checkpoint(c.checkpoint,c.fingerprint(),c.md,attempt=2,model='deepseek-v4-pro')
+        primary, repair = Mock(), Mock(return_value='{"passed":true,"issues":[]}')
+        c.run_writer(primary,repair)
+        primary.assert_not_called()
+        self.assertEqual(repair.call_count,1)
+        self.assertEqual(repair.call_args.kwargs['model'],'deepseek-flash')
+        self.assertEqual(json.loads(repair.call_args.args[0])['draft'],c.md)
+        self.assertEqual(c.out.read_bytes(),c.md.encode())
 
     def test_route_change_cannot_restart_or_downgrade(self):
         self.interrupt_second()

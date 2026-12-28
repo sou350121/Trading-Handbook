@@ -455,7 +455,7 @@ def do_one(d, metadata=None, source=None):
             raise RuntimeError("deepseek_chat_deferred_after_402")
         record_attempt(d, fingerprint)
         repair_model = os.environ.get("TRADING_DEEPSEEK_REPAIR_MODEL", "").strip()
-        if repair_model not in ("", "deepseek-v4-pro"):
+        if repair_model not in ("", "deepseek-flash"):
             raise ValueError("unsupported_repair_model")
         prompt = build(d, raw) + previous_fact_feedback(str(d['msgid']), fingerprint)
         checkpoint = draft_checkpoint(str(d["msgid"]))
@@ -471,7 +471,12 @@ def do_one(d, metadata=None, source=None):
                 with _lock:_n["skip"]+=1; return
             resumed = attempt == first and pending is not None
             if resumed:
-                if pending["model"] != model:
+                # A verified legacy second draft may receive Flash review only.
+                legacy = (repairing and pending["model"] == "deepseek-v4-pro"
+                          and model == "deepseek-flash" and pending["attempt"] == 2)
+                if pending["model"] != model and not legacy:
+                    raise RuntimeError("pass_b_checkpoint_route_changed")
+                if pending["attempt"] == 2 and not repairing:
                     raise RuntimeError("pass_b_checkpoint_route_changed")
                 md = pending["draft"]
             else:
@@ -494,7 +499,8 @@ def do_one(d, metadata=None, source=None):
                     md = omit_ambiguous_deltas(md)
                 md = format_page(md, out)
                 validate_page(md, raw, d)
-                save_draft_checkpoint(checkpoint, fingerprint, md, attempt=attempt + 1, model=model)
+                save_draft_checkpoint(checkpoint, fingerprint, md, attempt=attempt + 1,
+                                      model=pending["model"] if resumed else model)
                 review_options = {"caller": selected_ask} if repairing else {}
                 try:
                     review = review_page(md, raw, d, **review_options)

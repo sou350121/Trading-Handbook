@@ -41,16 +41,16 @@ class Pipeline(unittest.TestCase):
             def review(md,*args,**options):
                 reviews.append(md)
                 return {'passed':len(reviews)>1,'issues':['wrong condition'] if len(reviews)==1 else []}
-            with patch.dict(w.os.environ,{'TRADING_DEEPSEEK_REPAIR_MODEL':'deepseek-v4-pro'}),patch.object(w,'ROOT',root),patch.object(w,'RAW',root),patch.object(w,'ask',ask),patch.object(w,'build',lambda *a:'complete source'),patch.object(w,'slugify',lambda d:'test'),patch.object(w,'validate_page'),patch.object(w,'review_page',review),patch.object(w,'save_review'):
+            with patch.dict(w.os.environ,{'TRADING_DEEPSEEK_REPAIR_MODEL':'deepseek-flash'}),patch.object(w,'ROOT',root),patch.object(w,'RAW',root),patch.object(w,'ask',ask),patch.object(w,'build',lambda *a:'complete source'),patch.object(w,'slugify',lambda d:'test'),patch.object(w,'validate_page'),patch.object(w,'review_page',review),patch.object(w,'save_review'):
                 w.do_one(d,(meta,meta.read_bytes()),raw)
             out=root/'foundations/methods/test.md'
             self.assertTrue(out.exists());self.assertIn('Corrected claim',out.read_text())
-            self.assertEqual(calls,[None,'deepseek-v4-pro']);self.assertEqual(len(reviews),2)
+            self.assertEqual(calls,[None,'deepseek-flash']);self.assertEqual(len(reviews),2)
     def test_invalid_revision_never_creates_a_page(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);d={'msgid':'test_1','pos':1,'zone':'methods','title':'Test'}
             meta=root/'metadata.json';raw=root/'test_1_1.json';meta.write_text(json.dumps(d));raw.write_text(json.dumps({'body':'public source '*40}))
-            with patch.dict(w.os.environ,{'TRADING_DEEPSEEK_REPAIR_MODEL':'deepseek-v4-pro'}),patch.object(w,'ROOT',root),patch.object(w,'RAW',root),patch.object(w,'ask',side_effect=['# Test\nBad claim','{"replacements":[{"line":999,"new":"x"}]}']),patch.object(w,'build',lambda *a:'complete source'),patch.object(w,'slugify',lambda d:'test'),patch.object(w,'validate_page'),patch.object(w,'review_page',return_value={'passed':False,'issues':['wrong condition']}),patch.object(w,'save_review'):
+            with patch.dict(w.os.environ,{'TRADING_DEEPSEEK_REPAIR_MODEL':'deepseek-flash'}),patch.object(w,'ROOT',root),patch.object(w,'RAW',root),patch.object(w,'ask',side_effect=['# Test\nBad claim','{"replacements":[{"line":999,"new":"x"}]}']),patch.object(w,'build',lambda *a:'complete source'),patch.object(w,'slugify',lambda d:'test'),patch.object(w,'validate_page'),patch.object(w,'review_page',return_value={'passed':False,'issues':['wrong condition']}),patch.object(w,'save_review'):
                 w.do_one(d,(meta,meta.read_bytes()),raw)
             self.assertFalse((root/'foundations/methods/test.md').exists())
 
