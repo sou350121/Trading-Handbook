@@ -544,6 +544,7 @@
               "foundations/portfolio-optimization/nc-sinkhorn.md",
               "foundations/portfolio-optimization/objective-diversification-extratrees.md",
               "foundations/portfolio-optimization/pauli-correlation-encoding-pce-dpce.md",
+              "foundations/portfolio-optimization/pretrain-then-calibrate.md",
               "foundations/portfolio-optimization/regime-aware-multiaxial-signal-meta-layer-signal-ev-ledger.md",
               "foundations/portfolio-optimization/reparameterized-neural-network-dual-bounds-artificial-market.md",
               "foundations/portfolio-optimization/rienet.md",
@@ -721,7 +722,8 @@
               "radar/arxiv/2026-W49.md",
               "radar/arxiv/2026-W50.md",
               "radar/arxiv/2026-W51.md",
-              "radar/arxiv/2026-W52.md"
+              "radar/arxiv/2026-W52.md",
+              "radar/arxiv/2026-W53.md"
             ]
           },
           {
@@ -740,7 +742,8 @@
               "radar/practitioner/2026-W49.md",
               "radar/practitioner/2026-W50.md",
               "radar/practitioner/2026-W51.md",
-              "radar/practitioner/2026-W52.md"
+              "radar/practitioner/2026-W52.md",
+              "radar/practitioner/2026-W53.md"
             ]
           }
         ]

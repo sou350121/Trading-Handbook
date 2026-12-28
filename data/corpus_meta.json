@@ -9261,6 +9261,26 @@
   },
   {
     "pos": 100000,
+    "msgid": "arxiv_2612.37981",
+    "title": "Pretrain-Then-Calibrate: Enhancing Optimality-Feasibility Tradeoff in Chance-Constrained Contextual Optimization",
+    "zone": "portfolio-optimization",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "pretrain-then-calibrate",
+    "dup_of": null,
+    "framework": "Pretrain-Then-Calibrate",
+    "venue": null,
+    "arxiv": "2612.37981",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "中长周期",
+      "paradigm": "监督回归",
+      "alpha": "组合执行优化",
+      "autonomy": "全自动黑盒"
+    }
+  },
+  {
+    "pos": 100000,
     "msgid": "arxiv_2611.20911",
     "title": "A Second Order Transport Scheme for Dynamic Portfolio Subspaces under a Varying Risk Metric",
     "zone": "portfolio-optimization",
@@ -9801,6 +9821,26 @@
   },
   {
     "pos": 100001,
+    "msgid": "arxiv_2612.37911",
+    "title": "SHARP: Structured Hierarchical Agentic Reasoning for Corporate Bond Pricing",
+    "zone": "llm-agentic",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "sharp",
+    "dup_of": null,
+    "framework": "SHARP",
+    "venue": null,
+    "arxiv": "2612.37911",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "生成式大模型",
+      "alpha": "多智能体博弈",
+      "autonomy": "Agent自主演进"
+    }
+  },
+  {
+    "pos": 100001,
     "msgid": "arxiv_2612.28139",
     "title": "Calibrating Local Rough Volatility Models: A Lifted Optimal-Transport Formulation Solved by Neural Operators",
     "zone": "unsorted",
@@ -10097,6 +10137,26 @@
       "paradigm": "监督回归",
       "alpha": "组合执行优化",
       "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100002,
+    "msgid": "arxiv_2612.37692",
+    "title": "Neural De-Americanisation for Implied Volatility",
+    "zone": "unsorted",
+    "rating": "🔧",
+    "page_worthy": false,
+    "slug": "neural-de-americanisation",
+    "dup_of": null,
+    "framework": "Neural De-Americanisation",
+    "venue": null,
+    "arxiv": "2612.37692",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "跨周期",
+      "paradigm": "监督回归",
+      "alpha": "端到端表征",
+      "autonomy": "全自动黑盒"
     }
   },
   {
@@ -10436,6 +10496,26 @@
       "horizon": "高频日内",
       "paradigm": "因果结构",
       "alpha": "组合执行优化",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100003,
+    "msgid": "arxiv_2612.37581",
+    "title": "Additive Mixtures for Fast S&P 500/VIX Joint Calibration",
+    "zone": "unsorted",
+    "rating": "🔧",
+    "page_worthy": false,
+    "slug": "additive-nig-cgmy-mixtures",
+    "dup_of": null,
+    "framework": "Additive NIG/CGMY Mixtures",
+    "venue": null,
+    "arxiv": "2612.37581",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "跨周期",
+      "paradigm": "监督回归",
+      "alpha": "风险择时",
       "autonomy": "人机协同可解释"
     }
   },
@@ -10956,6 +11036,26 @@
       "horizon": "日频波段",
       "paradigm": "生成式大模型",
       "alpha": "因子挖掘",
+      "autonomy": "人机协同可解释"
+    }
+  },
+  {
+    "pos": 100004,
+    "msgid": "arxiv_2612.39317",
+    "title": "DeepCreditBench: A Benchmark for Corporate Credit Risk Assessment",
+    "zone": "evaluation-benchmarks",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "deepcreditbench-tricredit",
+    "dup_of": null,
+    "framework": "DeepCreditBench / TriCredit",
+    "venue": null,
+    "arxiv": "2612.39317",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "跨周期",
+      "paradigm": "监督回归",
+      "alpha": "风险择时",
       "autonomy": "人机协同可解释"
     }
   },
@@ -11517,6 +11617,26 @@
       "paradigm": "强化学习",
       "alpha": "多智能体博弈",
       "autonomy": "Agent自主演进"
+    }
+  },
+  {
+    "pos": 100005,
+    "msgid": "arxiv_2612.36300",
+    "title": "Structural Reinforcement Learning for Continuous-Time Mean-Variance Portfolio Selection with Latent Volatility",
+    "zone": "portfolio-optimization",
+    "rating": "🔧",
+    "page_worthy": true,
+    "slug": "structural-reinforcement-learning-for-continuous-time-mean-variance-portfolio-selection-with-latent-volatility",
+    "dup_of": null,
+    "framework": null,
+    "venue": null,
+    "arxiv": "2612.36300",
+    "axes": {
+      "data": "量价表格",
+      "horizon": "高频日内",
+      "paradigm": "强化学习",
+      "alpha": "组合执行优化",
+      "autonomy": "人机协同可解释"
     }
   },
   {

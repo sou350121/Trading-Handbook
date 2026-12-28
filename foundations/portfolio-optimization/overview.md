@@ -2,7 +2,7 @@
 
 > **收錄**：均值方差/风险平价/Black-Litterman、稀疏优化、执行算法(VWAP/冲击成本)、多资产轮动与战术配置
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：68 篇（64 篇成解構頁）
+> **本 zone 現有**：70 篇（65 篇成解構頁）
 
 ## 解構清單
 
@@ -22,6 +22,7 @@
 | [CVaR-regret DFL (SPO+ 风险厌恶变体)](cvar-regret-dfl-spo.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.19575) | 从CVaR(regret)的熵正则对偶构造平滑代理，按样本风险重加权小批量，把SPO+等DFL升 |
 | [AGCA](agca.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.13112) | 提出锚定测地线成分分析(AGCA)，将多元极值降维转化为特征分解，高效模拟组合尾部风险与VaR。 |
 | [DRP-ES (Diversified-Risk-Perception Expected Shortfall)](drp-es-diversified-risk-perception-expected-shortfall.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.11803) | 提出融合资产分散与风险模型分散的DRP风险度量框架，给出DRP-ES并用于组合选择。 |
+| Structural Reinforcement Learn | 🔧 | [arXiv](https://arxiv.org/abs/2612.36300) | 提出结构化连续时间强化学习，用固定窗口平滑工具变量消除潜波动率下均值方差策略评估偏差，并联合更新 |
 | [Pauli Correlation Encoding (PCE / dPCE)](pauli-correlation-encoding-pce-dpce.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.32769) | 把Pauli关联编码(PCE)图割选股从单次静态快照推进到滚动重估的流式调仓，并在数千资产上对比 |
 | [Objective Diversification + ExtraTrees 排序组合](objective-diversification-extratrees.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.10333) | 用最小方差、LAD、下行半方差、分位数与ES五种目标各自的滚动对冲比率作为候选，再用多输出Ext |
 | [Signed Trust (Safe/Follow/Reverse) Controller](signed-trust-safe-follow-reverse-controller.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04826) | 用 Safe/Follow/Reverse 三动作在线学习控制器安全使用不可信预测，配双重证书， |
@@ -35,6 +36,7 @@
 | [Jev + Markov-switching + PostGIS/GDELT](jev-markov-switching-postgis-gdelt.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.26716) | 检验Jev决策模型对纳斯达克100下跌概率的校准，并与Markov切换、地理新闻及Kelly配置 |
 | [RNN operator map](rnn-operator-map.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.14245) | 用RNN学习带瞬态价格冲击的最优清算策略对核参数的解映射，并量化核误设成本。 |
 | [SciPhyRL](sciphyrl.md) | 🔧 | [arXiv](https://arxiv.org/abs/2607.15195) | 提出基于SciPhyRL的连续时间组合优化框架，通过PINN离线求解路径HJB方程，结合微观结构 |
+| [Pretrain-Then-Calibrate](pretrain-then-calibrate.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.37981) | 提出先预训练后校准框架：对任意启发式决策规则做低维插值校准，获得可证明的概率可行性保证，在库存与 |
 | [Risk-weighted Procrustes / geometric-mean alignment transport](risk-weighted-procrustes-geometric-mean-alignment-transport.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.20911) | 提出二阶几何传输格式，在变动风险度量下把组合暴露在滚动子空间间搬运，消除加权Procrustes |
 | [Black–Litterman 框架](black-litterman.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.31074) | 证明方向正确的专家观点可单调提升夏普比率，并给出融入Markowitz与端到端组合模型的方法。 |
 | [Fusion DRO with affine decision rules](fusion-dro-with-affine-decision-rules.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.34495) | 将多源歧义集交集的数据融合DRO转化为可解上界，用仿射决策规则得到紧且可扩展的鲁棒优化。 |
