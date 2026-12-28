@@ -413,7 +413,8 @@ def omit_ambiguous_deltas(draft):
             in_table = False
             continue
         if cells[5].strip() == 'Δ':
-            in_table = (cells[3].strip().startswith('前SOTA') and cells[4].strip() == '本方法'
+            in_table = (cells[3].strip().startswith('前SOTA') and re.fullmatch(
+                            r'本方法(?:（＝[^（）|\r\n]{1,40}）)?', cells[4].strip())
                         and i + 1 < len(lines)
                         and bool(re.fullmatch(r'\s*\|(?:\s*:?-{3,}:?\s*\|){5}\s*', lines[i+1])))
             continue

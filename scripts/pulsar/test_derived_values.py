@@ -19,6 +19,15 @@ class DerivedValues(unittest.TestCase):
                      '~~~\n'+self.header+'| A | F1 | .471 | .789 | +0.318 |\n~~~\n']:
             self.assertEqual(p.omit_ambiguous_deltas(text), text)
 
+    def test_annotated_benchmark_column(self):
+        header = self.header.replace('前SOTA', '前SOTA（＝ML 基線）').replace('本方法', '本方法（＝零樣本 LLM）')
+        row = '| Tier I | ROC-AUC | XGBoost 0.834 | Claude Sonnet 4.6 0.804 | −0.030 |\n'
+        self.assertEqual(p.omit_ambiguous_deltas(header + row), header + row.replace('−0.030', '—'))
+        for unchanged in (header.replace('本方法（＝零樣本 LLM）', '本方法以外') + row,
+                          header + row.replace('Claude Sonnet 4.6 ', 'Claude Sonnet '),
+                          header + row.replace('−0.030', '−0.030 (source)')):
+            self.assertEqual(p.omit_ambiguous_deltas(unchanged), unchanged)
+
     def test_literal_group(self):
         raw = dict(source_kind='fulltext-html',extraction_version=6,body='a +1{,}126.2 and −1{,}147.3%')
         self.assertIn('+1,126.2 and −1,147.3%', numeric_source_text(raw))
