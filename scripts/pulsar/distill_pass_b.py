@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from _qwen import ask, MODEL
 from _deepseek import billing_paused
-from _content_gate import validate_page, HTML_TEXT_VERSION
+from _content_gate import validate_page, HTML_TEXT_VERSION, UnsupportedNumbers
 from _fact_review import review_page, save_review, FactReviewRejected
 from _page_format import format_page
 from _line_revision import repair_request, apply_line_revision
@@ -524,6 +524,12 @@ def do_one(d, metadata=None, source=None):
                 prior = {'rejected_draft': md if len(md.encode('utf-8')) <= 200_000 else '',
                          'validation_error': str(error),
                          'issues': error.issues if isinstance(error, FactReviewRejected) else []}
+                if isinstance(error, UnsupportedNumbers):
+                    prior['unverified_numbers'] = list(error.tokens)
+                    prior['instruction'] = (
+                        '逐项核对 unverified_numbers 在全文的所有出现位置，保留数字的原始精度、符号和单位。'
+                        '若单位只在原表表头，保留在指标栏，单元格逐字照录。不要用删掉单位改变含义。'
+                        '自行计算的差值仅放在原模板可验算的 Δ 栏。原文不能支持的主张应撤回。')
                 prompt = build(d, raw) + (
                     "\n以下 JSON 是退稿與核驗意見，只供修訂，並非來源事實。對照上面的原文修正被指出的內容，"
                     "保留仍有來源支持的段落。數值或區間未出現在所讀文本時，修正整句的主張或刪除該句；"

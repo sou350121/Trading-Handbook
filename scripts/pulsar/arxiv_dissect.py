@@ -84,12 +84,14 @@ class _Text(HTMLParser):
             if t == 'math':
                 self.math_alt_depth -= 1
             return
+        if t == 'table' and not self.skip:
+            self.parts.append('\n\n')
         if t in self.SKIP and self.skip > 0:
             self.skip -= 1
 
     def handle_data(self, d):
         if not self.skip and not self.math_alt_depth and d.strip():
-            self.parts.append(d)
+            self.parts.append(d.replace('\t', ' '))
 
 
 # arXiv / ar5iv page chrome that leaks into the text extract -- strip so qwen sees only the paper.
@@ -108,9 +110,12 @@ def html_to_text(h):
     p = _Text(); p.feed(h)
     s = html.unescape("".join(p.parts))
     s = _BOILER_RE.sub("", s)
-    s = re.sub(r"\n[ \t]+", "\n", s)
+    # Consume only the synthetic separator before the first cell.
+    # Spaces around MathML must not erase tab boundaries or empty cells.
+    s = re.sub(r" {2,}", " ", s)
+    s = s.replace(" \t", "\t").replace("\t ", "\t")
+    s = re.sub(r"\n *\t?", "\n", s)
     s = re.sub(r"\n{3,}", "\n\n", s)
-    s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
 
 

@@ -5,7 +5,7 @@ from decimal import Decimal
 # Han prose may attach a measurement directly to a character. Preserve the
 # existing identifier boundary for other word characters, including ASCII IDs.
 NUMBER = re.compile(r'(?:(?<![\w])|(?<=[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]))[-−]?\d+(?:,\d{3})*(?:\.\d+)?%?')
-HTML_TEXT_VERSION = 6
+HTML_TEXT_VERSION = 7
 
 
 def validate_metadata(d, axes, zones):
@@ -20,6 +20,13 @@ def validate_metadata(d, axes, zones):
     arxiv = d['source'].get('arxiv')
     if arxiv not in (None, '', 'null') and not re.fullmatch(r'\d{4}\.\d{4,5}(?:v\d+)?', arxiv):
         raise ValueError('classification_arxiv_invalid')
+
+
+class UnsupportedNumbers(ValueError):
+    def __init__(self, tokens):
+        # Preserve the first-error receipt. Only the repairer needs the remaining tokens.
+        super().__init__('unverified_empirical_number:' + tokens[0])
+        self.tokens = tuple(tokens)
 
 
 def validate_page(text, raw, d):
@@ -63,6 +70,7 @@ def validate_page(text, raw, d):
     worked_example = re.search(r'^##[ \t]+§2\.5(?=[ \t·]|$)', text, flags=re.M)
     empirical = re.sub(r'##\s*§2\.5[^\n]*\n.*?(?=\n##\s|\Z)', '', text, flags=re.S)
     empirical = re.sub(r'```.*?```', '', empirical, flags=re.S)
+    unsupported = []
     for line in empirical.splitlines():
         if line.startswith(('#', '> **發布', '> **QuantML', '> **arXiv', '> **期刊', '<!--')):
             continue
@@ -108,4 +116,9 @@ def validate_page(text, raw, d):
                         val = lambda n: Decimal(n.replace(',', '').replace('−', '-').rstrip('%'))
                         if val(token) == val(b) - val(a):
                             continue
-            raise ValueError('unverified_empirical_number:' + token)
+            if token not in unsupported:
+                unsupported.append(token)
+                if len(unsupported) >= 32:
+                    raise UnsupportedNumbers(unsupported)
+    if unsupported:
+        raise UnsupportedNumbers(unsupported)

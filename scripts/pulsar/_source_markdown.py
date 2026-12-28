@@ -101,7 +101,7 @@ def numeric_source_text(raw):
     body = raw['body']
     if raw.get('source_format') == 'markdown':
         return _visible(body)
-    if raw.get('source_kind') == 'fulltext-html' and raw.get('extraction_version') in (5, 6):
+    if raw.get('source_kind') == 'fulltext-html' and raw.get('extraction_version') in (5, 6, 7):
         # MathML alt text carries TeX grouping around literal thousands
         # separators. Only an exact grouped integer part with a decimal
         # fraction qualifies. Preserve the original sign, unit and precision.
