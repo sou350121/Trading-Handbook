@@ -541,6 +541,7 @@
               "foundations/portfolio-optimization/maximum-variance-estimator-maxvar.md",
               "foundations/portfolio-optimization/mingle.md",
               "foundations/portfolio-optimization/moedrlpm.md",
+              "foundations/portfolio-optimization/nc-sinkhorn.md",
               "foundations/portfolio-optimization/objective-diversification-extratrees.md",
               "foundations/portfolio-optimization/pauli-correlation-encoding-pce-dpce.md",
               "foundations/portfolio-optimization/regime-aware-multiaxial-signal-meta-layer-signal-ev-ledger.md",
