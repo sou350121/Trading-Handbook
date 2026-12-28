@@ -49,6 +49,7 @@ class ReviewContract(unittest.TestCase):
         self.assertEqual(caller.call_args.kwargs['timeout'], 300)
         self.assertEqual(caller.call_args.kwargs['max_tokens'], 65536)
         self.assertTrue(caller.call_args.kwargs['thinking'])
+        self.assertTrue(caller.call_args.kwargs['review_stream'])
 
     def test_oversize_source_is_rejected_before_api(self):
         caller = Mock()
@@ -143,6 +144,31 @@ class DraftPublicationBoundary(unittest.TestCase):
     def test_malformed_audit_cannot_publish(self):
         self.execute(Mock(side_effect=ValueError('fact_review_invalid_json')))
         self.assertFalse(self.pb.output_path(self.d).exists())
+
+
+
+class ReviewStreamTests(unittest.TestCase):
+    def test_complete_review_only(self):
+        import io, time, json
+        from _deepseek import _collect_audit
+        def event(delta, stop=None, identity='response'):
+            return b'data: ' + json.dumps(dict(id=identity, model='deepseek-flash',
+                object='chat.completion.chunk', choices=[dict(index=0, delta=delta,
+                finish_reason=stop)])).encode() + bytes([10, 10])
+        def collect(raw):
+            return _collect_audit(io.BytesIO(raw), time.monotonic()+5, {})
+        a = event({'reasoning_content':'discard'})
+        b = event({'content':'{"passed":true,"issues":[]}'}, 'stop')
+        end = b'data: [DONE]' + bytes([10, 10])
+        self.assertEqual(parse_review(collect(a + b + end)), {'passed':True, 'issues':[]})
+        for broken in [a+b, a+end, a+b+end+b, a+b+b+end, b+end+end,
+                       a+event({},'stop','other')+end, a+b.replace(b'"stop"', b'"length"')+end,
+                       a+event({'tool_calls':[]})+b+end, b.replace(b'"index": 0', b'"index": 1')+end,
+                       event({'content':'{"passed":false,"passed":true,"issues":[]}'},'stop')+end]:
+            with self.subTest(raw=broken), self.assertRaises(ValueError):
+                collect(broken)
+        with self.assertRaises(TimeoutError):
+            _collect_audit(io.BytesIO(a+b+end),time.monotonic()-1,{})
 
 
 if __name__ == '__main__':

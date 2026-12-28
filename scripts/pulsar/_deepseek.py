@@ -60,8 +60,123 @@ def _key():
     raise RuntimeError('deepseek_credential_missing')
 
 
+def _unique_audit_fields(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise ValueError("duplicate_keys")
+        d[k] = v
+    return d
+
+
+def _collect_audit(resp, deadline, receipt):
+    """Discard reasoning deltas. Accept only a complete, single-choice JSON answer."""
+    buffer = b""
+    parts = []
+    size = 0
+    output = 0
+    ended = False
+    stop = None
+    identity = None
+    usage = None
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError()
+        # DeadlineResponse.read1 enforces the same absolute budget on socket reads.
+        chunk = resp.read1(65536)
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > 32_000_000:
+            raise ValueError("oversize")
+        buffer += chunk
+        while b"\n" in buffer:
+            if time.monotonic() >= deadline:
+                raise TimeoutError()
+            line, buffer = buffer.split(b"\n", 1)
+            line = line.rstrip(b"\r")
+            if not line.strip() or line.startswith(b":"):
+                continue
+            if ended or not line.startswith(b"data:"):
+                raise ValueError("invalid_frame")
+            data = line[5:].strip()
+            if data == b"[DONE]":
+                ended = True
+                continue
+            try:
+                event = json.loads(data.decode(), object_pairs_hook=_unique_audit_fields)
+            except json.JSONDecodeError:
+                raise ValueError('invalid_event_json') from None
+            if (
+                not isinstance(event, dict)
+                or event.get("error")
+                or event.get("object") != "chat.completion.chunk"
+            ):
+                raise ValueError("bad_event")
+            pair = (event.get("id"), event.get("model"))
+            if not all(isinstance(x, str) and x for x in pair) or (identity and pair != identity):
+                raise ValueError("identity")
+            identity = pair
+            if event.get("usage") is not None:
+                if not isinstance(event["usage"], dict) or usage is not None:
+                    raise ValueError("usage")
+                usage = event["usage"]
+            choices = event.get("choices")
+            if choices == [] and stop and event.get("usage") is not None:
+                continue
+            if (
+                stop
+                or not isinstance(choices, list)
+                or len(choices) != 1
+                or not isinstance(choices[0], dict)
+                or type(choices[0].get("index")) is not int
+                or choices[0]["index"] != 0
+            ):
+                raise ValueError("choice")
+            choice = choices[0]
+            delta = choice.get("delta")
+            if (
+                not isinstance(delta, dict)
+                or delta.get("role", "assistant") != "assistant"
+                or delta.get("tool_calls") is not None
+                or delta.get("function_call") is not None
+                or delta.get("refusal")
+            ):
+                raise ValueError("non_text")
+            text = delta.get("content")
+            if text is not None:
+                if not isinstance(text, str):
+                    raise ValueError("content")
+                output += len(text.encode())
+                if output > 2_000_000:
+                    raise ValueError("oversize")
+                if text:
+                    parts.append(text)
+            stop = choice.get("finish_reason")
+            if stop not in (None, "stop", "length", "content_filter"):
+                raise ValueError("reason")
+        if len(buffer) > 2_000_000:
+            raise ValueError("oversize")
+    if time.monotonic() >= deadline:
+        raise TimeoutError()
+    if buffer.strip() or not ended or not identity or getattr(resp, "length", 0) not in (0, None):
+        raise ValueError("partial_response")
+    receipt["response"] = {"model": identity[1], "usage": usage, "choices": [{"finish_reason": stop}]}
+    if stop != "stop":
+        raise ValueError("truncated_output" if stop == "length" else "incomplete_output")
+    value = "".join(parts).strip()
+    try:
+        answer = json.loads(value, object_pairs_hook=_unique_audit_fields) if value else None
+    except json.JSONDecodeError:
+        raise ValueError('invalid_answer_json') from None
+    if not isinstance(answer, dict):
+        raise ValueError("audit_format")
+    return value
+
+
 def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
-        json_mode=False, retries=4, timeout=300, model=None):
+        json_mode=False, retries=4, timeout=300, model=None, *, review_stream=False):
     selected = model or MODEL
     if selected not in {'deepseek-flash', 'deepseek-v4-pro'}:
         raise ValueError('unsupported_deepseek_model')
@@ -75,6 +190,10 @@ def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
                'thinking': {'type': 'enabled' if thinking else 'disabled'}}
     if json_mode:
         payload['response_format'] = {'type': 'json_object'}
+    if review_stream:
+        if not thinking or not json_mode:
+            raise ValueError('review_requires_thinking_json')
+        payload.update(stream=True, stream_options={'include_usage': True}, reasoning_effort='high')
     encoded = json.dumps(payload).encode('utf-8')
     key = _key()
     deadline = time.monotonic() + timeout
@@ -90,6 +209,16 @@ def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
             try:
                 with deepseek_opener(remaining).open(request, timeout=remaining) as response:
                     receipt['http_status'] = response_status(response)
+                    if review_stream:
+                        receipt['status'] = 'protocol_error'
+                        if receipt['http_status'] != 200 or response.headers.get_content_type() != 'text/event-stream':
+                            raise RuntimeError('deepseek_unexpected_review_response')
+                        try:
+                            value = _collect_audit(response, deadline, receipt)
+                        except (ValueError, RecursionError) as exc:
+                            raise RuntimeError('deepseek_incomplete_review') from exc
+                        receipt['status'] = 'ok'
+                        return value
                     try:
                         obj = json.load(response)
                     except (ValueError, UnicodeError, RecursionError):

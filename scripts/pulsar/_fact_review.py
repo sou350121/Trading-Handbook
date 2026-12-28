@@ -81,7 +81,7 @@ def review_page(md, raw, metadata, caller=None):
                         ensure_ascii=False)
     return parse_review(caller(prompt, system=SYSTEM, thinking=True,
                                temperature=0.1, max_tokens=65536,
-                               json_mode=True, retries=1, timeout=300))
+                               json_mode=True, retries=1, timeout=300, review_stream=True))
 
 
 def save_review(directory, msgid, fingerprint, md, review):
