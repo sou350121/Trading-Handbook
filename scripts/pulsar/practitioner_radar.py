@@ -250,6 +250,36 @@ def clean_title(t):
     return t
 
 
+def parse_feed_document(feed_id, url, effective_url, raw, provenance):
+    """Repair only the publisher's literal paragraph VT in an unused text field."""
+    try:
+        return ET.fromstring(raw)
+    except ET.ParseError:
+        canonical = 'https://blog.quantinsti.com/rss/'
+        if (feed_id != 'quantinsti' or url != canonical or effective_url != canonical
+                or provenance.get('http_status') != 200 or b'<!DOCTYPE' in raw.upper()
+                or raw.count(b'\x0b') != 1 or b'<p>\x0b' not in raw):
+            raise
+        # Prove that the offending character belongs to the body CDATA.
+        at = raw.index(b'\x0b')
+        start = raw.rfind(b'<![CDATA[', 0, at)
+        if start < 0 or b']]>' in raw[start:at]:
+            raise
+        marker = 'PULSAR_VT_' + hashlib.sha256(raw).hexdigest()
+        if marker.encode() in raw:
+            raise
+        root = ET.fromstring(raw.replace(b'\x0b', marker.encode()))
+        bodies = root.findall('./channel/item/{http://purl.org/rss/1.0/modules/content/}encoded')
+        matches = [b for b in bodies if '<p>' + marker in (b.text or '')]
+        if (root.tag != 'rss' or len(root.findall('channel')) != 1
+                or root.findtext('channel/link') != 'https://blog.quantinsti.com/'
+                or len(matches) != 1 or len(matches[0]) or matches[0].text.count(marker) != 1):
+            raise
+        matches[0].text = matches[0].text.replace(marker, ' ')
+        provenance['normalization'] = 'quantinsti_single_body_vt_to_space'
+        return root
+
+
 def fetch_feed(feed, days):
     """Return list of {feed_id, feed_name, title, link, date} within `days`.
 
@@ -310,7 +340,7 @@ def fetch_feed(feed, days):
         print(f"  FEED-FAIL {feed['id']:<18} {type(e).__name__}: {e}", file=sys.stderr)
         return [], "fetch-fail"
     try:
-        root = ET.fromstring(raw)
+        root = parse_feed_document(feed['id'], url, effective.geturl(), raw, provenance)
     except ET.ParseError as e:
         print(f"  PARSE-FAIL {feed['id']:<18} {e}", file=sys.stderr)
         return [], "parse-fail"
