@@ -59,6 +59,37 @@ def strip_jats(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def crossref_window(url):
+    """Prefer a small complete response. Never splice two changing snapshots."""
+    small = url.replace("&rows=1000&", "&rows=100&")
+    try:
+        data = http_json(small, retries=2)
+    except (TimeoutError, OSError):
+        data = http_json(url, retries=1, timeout=50)
+    else:
+        message = data.get("message") if isinstance(data, dict) else None
+        count = message.get("total-results") if isinstance(message, dict) else None
+        if type(count) is int and 100 < count <= 1000:
+            data = http_json(url)
+    message = data.get("message") if isinstance(data, dict) else None
+    if not isinstance(message, dict) or data.get("status") != "ok":
+        raise ValueError("crossref_invalid_response")
+    total, items = message.get("total-results"), message.get("items")
+    if type(total) is not int or total < 0 or not isinstance(items, list):
+        raise ValueError("crossref_invalid_count")
+    if total > 1000:
+        raise OverflowError("pagination_required")
+    if len(items) != total:
+        raise ValueError("crossref_truncated")
+    ids = set()
+    for item in items:
+        doi = item.get("DOI") if isinstance(item, dict) else None
+        if not isinstance(doi, str) or not doi.strip() or doi.strip().lower() in ids:
+            raise ValueError("crossref_invalid_or_duplicate_doi")
+        ids.add(doi.strip().lower())
+    return items
+
+
 def fetch_journal(j, days):
     since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     url = (f"https://api.crossref.org/journals/{j['issn']}/works"
@@ -66,18 +97,19 @@ def fetch_journal(j, days):
            f"&rows=1000&sort=created&order=desc&select=DOI,title,abstract,created,issued,container-title"
            f"&mailto={MAILTO}")
     try:
-        d = http_json(url)
+        items = crossref_window(url)
+    except OverflowError:
+        _health.fail(j["name"], "pagination_required")
+        return []
+    except ValueError:
+        _health.fail(j["name"], "invalid_response")
+        return []
     except Exception as e:
         print(f"  JOURNAL-FAIL {j['name']}: {repr(e)[:60]}", file=sys.stderr)
         _health.fail(j["name"], "fetch_failed")
         return []
-    if d.get("status") != "ok" or not isinstance(d.get("message", {}).get("items"), list):
-        _health.fail(j["name"], "invalid_response")
-        return []
-    if d["message"].get("total-results", 0) > 1000:
-        _health.fail(j["name"], "pagination_required")
     out = []
-    for it in d.get("message", {}).get("items", []):
+    for it in items:
         title = (it.get("title") or [""])[0].strip()
         doi = it.get("DOI", "")
         if not title or not doi:
