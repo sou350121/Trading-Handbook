@@ -602,6 +602,7 @@
               "foundations/evaluation-benchmarks/calibration-mirage.md",
               "foundations/evaluation-benchmarks/cost-aware-execution-filter.md",
               "foundations/evaluation-benchmarks/d-e.md",
+              "foundations/evaluation-benchmarks/deepcreditbench-tricredit.md",
               "foundations/evaluation-benchmarks/do-time-series-foundation-models-forecast-index-futures-returns-a-preregistered-evaluation-of-models-metrics-and-input-representations.md",
               "foundations/evaluation-benchmarks/factorbench.md",
               "foundations/evaluation-benchmarks/finautorubric.md",

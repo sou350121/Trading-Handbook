@@ -2,7 +2,7 @@
 
 > **收錄**：回测防穿越、样本外稳定性、过拟合检测、鲁棒性量化、公开基准(TFB/QuantBench)与模型衰减归因
 > **五軸**：数据模态 · 时间尺度 · 学习范式 · Alpha生成机制 · 人机协作度
-> **本 zone 現有**：54 篇（47 篇成解構頁）
+> **本 zone 現有**：54 篇（48 篇成解構頁）
 
 ## 解構清單
 
@@ -31,7 +31,7 @@
 | [d^E](d-e.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.38230) | 提出修正的预测涵盖检验，解决自回归基准下高维预测样本外检验的偏误，在S&P 500已实现方差中区 |
 | [Rare replay / SMSCP](rare-replay-smscp.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.04223) | 固定记忆预算下比较共形校准的残差保留策略，发现FIFO聚合覆盖近名义但压力态严重欠覆盖，提出状态 |
 | [Retrospective Analysis of Team](retrospective-analysis-of-team-following-trading-profitability-in-pumpfun-meme-coins-using-funding-networks.md) | 🔧 | [arXiv](https://arxiv.org/abs/2611.11436) | 用有向资金网络聚类出 Pump.fun 发币“团队”，在有限资金账户中复算事后跟随交易收益，并逐 |
-| DeepCreditBench / TriCredit | 🔧 | [arXiv](https://arxiv.org/abs/2612.39317) | 提出DeepCreditBench企业信用风险基准，用TriCredit三层框架评测违约预测、跨 |
+| [DeepCreditBench / TriCredit](deepcreditbench-tricredit.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.39317) | 提出DeepCreditBench企业信用风险基准，用TriCredit三层框架评测违约预测、跨 |
 | [NoLBERT](nolbert.md) | 🔧 | [arXiv](https://arxiv.org/abs/2610.22745) | 构建时点NoLBERT新闻主题，严格样本外比较文本因子；最佳验证实验亏钱，组合未胜价格基准。 |
 | [QBX](qbx.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.10760) | 用类型化研究 API QBX 把 LLM 挖因子的每一步都记为可验证记录，提出过程、完整性和结果 |
 | [Measure, Then Decide](measure-then-decide.md) | 🔧 | [arXiv](https://arxiv.org/abs/2612.40490) | 让9–12B小VLM只读图测量价格位，再由代码套用固定交易规则，日内图表决策macro-F1达. |
