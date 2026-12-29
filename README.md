@@ -20,13 +20,15 @@
 2. **查組合。** 對照兩組因子的配置方式、換手率與借券成本。光看排名，還無法判斷是哪一項拉開了差距。
 3. **試著推翻結果。** 讀 §6 的固定成分股與線性成本假設。先固定樣本外期間和基準，再逐步提高交易成本，觀察排名是否改變。
 
+**[動手算一次 → 交易成本與換手率實驗](benchmarks/overview.md)**　同樣寫 10 bp，換一百萬元的股票，會扣一千元還是兩千元？先看作者程式怎麼扣，再用四天合成帳本改費率。你也可以換成自己的成交紀錄，離線比較淨收益和 Sharpe。
+
 用 Codex 查資料時，可安裝 [Trading Expert](https://github.com/sou350121/Trading-expert-skill)，再問 `$trading-expert FactorBench 的風格殘差 IC 衡量什麼？請列出來源與限制。`
 
 <a name="三個理由選它"></a>
 
 ## 換一個研究問題
 
-- **反覆挖因子，怎麼區分訊號和運氣？** [QBX 實證評測](foundations/evaluation-benchmarks/qbx.md)記錄候選因子、失敗原因與提名過程。對照[研究流程指南](guides/autoresearch-loop.md)，檢查搜尋過程能否接觸最終測試集。
+- **反覆挖因子，怎麼區分訊號和運氣？** 先用 [QBX 編譯器](foundations/factor-mining/qbx.md)查語法、型別和前視問題，再看 [QBX 實證評測](foundations/evaluation-benchmarks/qbx.md)如何比對相同預算下的搜尋結果。對照[研究流程指南](guides/autoresearch-loop.md)，檢查搜尋過程能否接觸最終測試集。
 - **預測方向對了，來得及成交嗎？** [訂單流模型微調](foundations/market-microstructure/fine-tuning-an-order-flow-foundation-model-for-sub-second-forecasting.md) 把預測幅度、推論延遲與單邊交易成本放在一起看。
 - **逐筆平均分數變好，整批訂單的成本也會下降嗎？** [GRPO 與 Almgren–Chriss](foundations/reinforcement-learning/grpo-almgren-chriss.md) 用合成訂單拆解獎勵正規化如何改變大小單的權重。
 - **模型提出調倉，風控何時介入？** [Gated-CSRC](foundations/portfolio-optimization/gated-conformal-semantic-risk-control-gated-csrc.md) 示範如何在下單前審查風險預算。讀時留意公告時點、校準條件與未計入的市場衝擊。
