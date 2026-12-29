@@ -6,7 +6,7 @@ arXiv 的 q-fin（PM/TR/ST/CP/RM/GN）加上經關鍵詞過濾的 cs.LG / stat.M
 
 ## 每週雷達 Weekly pages
 
-- [2026-W53](./2026-W53.md) — 2026-12-28 to 2027-01-03 · 0 papers
+- [2026-W53](./2026-W53.md) — 2026-12-28 to 2027-01-03 · 2 papers, ⚡1
 - [2026-W52](./2026-W52.md) — 2026-12-21 to 2026-12-27 · 35 papers, ⚡21
 - [2026-W51](./2026-W51.md) — 2026-12-14 to 2026-12-20 · 22 papers, ⚡16
 - [2026-W50](./2026-W50.md) — 2026-12-07 to 2026-12-13 · 23 papers, ⚡16
@@ -19,4 +19,4 @@ arXiv 的 q-fin（PM/TR/ST/CP/RM/GN）加上經關鍵詞過濾的 cs.LG / stat.M
 - [2026-W43](./2026-W43.md) — 2026-10-19 to 2026-10-25 · 86 papers, ⚡69
 - [2026-W29](./2026-W29.md) — 2026-07-13 to 2026-07-19 · 34 papers, ⚡19
 
-_索引由 `scripts/pulsar/arxiv_radar.py` 維護 · 更新於 2026-12-28 14:33 UTC._
+_索引由 `scripts/pulsar/arxiv_radar.py` 維護 · 更新於 2026-12-29 02:53 UTC._
