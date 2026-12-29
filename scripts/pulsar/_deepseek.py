@@ -185,13 +185,18 @@ def ask(prompt, system=None, thinking=True, temperature=0.3, max_tokens=8000,
         raise RuntimeError('deepseek_chat_deferred_after_402')
     messages = ([{'role': 'system', 'content': system}] if system else [])
     messages.append({'role': 'user', 'content': prompt})
+    stage = 'REVIEW' if review_stream else 'REPAIR' if model is not None else 'PRIMARY'
+    effort_key = 'TRADING_DEEPSEEK_' + stage + '_EFFORT'
+    # Short classifications stay inexpensive unless effort was explicitly selected.
+    # A disabled review remains invalid regardless of configuration.
+    if not review_stream and (effort_key in os.environ or 'TRADING_DEEPSEEK_EFFORT' in os.environ):
+        thinking = True
     payload = {'model': selected, 'messages': messages, 'temperature': temperature,
                'max_tokens': max(max_tokens, 16384) if thinking else max_tokens,
                'thinking': {'type': 'enabled' if thinking else 'disabled'}}
     if thinking:
         default = os.environ.get('TRADING_DEEPSEEK_EFFORT', 'high')
-        stage = 'REVIEW' if review_stream else 'REPAIR' if model is not None else 'PRIMARY'
-        effort = os.environ.get('TRADING_DEEPSEEK_' + stage + '_EFFORT', default)
+        effort = os.environ.get(effort_key, default)
         if effort not in ('low', 'high', 'max'):
             raise ValueError('unsupported_deepseek_effort')
         payload['reasoning_effort'] = effort
