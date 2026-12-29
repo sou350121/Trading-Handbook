@@ -30,10 +30,10 @@
 <details>
 <summary>檢驗作者程式的六個小案例，包括成交延遲與多空持倉漂移</summary>
 
-從[固定版本](https://github.com/ZhuoHan1998/FactorBench-Release/blob/936595160bd75a2924aebcb792d96624d88e1ce8/factor_bench/portfolio/backtest.py)下載原始 <code>backtest.py</code> 到手冊目錄以外。已有 NumPy 和 pandas 的環境可在手冊根目錄執行下列命令。[檢驗程式](../scripts/check_factorbench.py)只執行指定 SHA-256 的來源，容許換行符轉換。測試資料全部合成。
+從[固定版本](https://github.com/ZhuoHan1998/FactorBench-Release/blob/936595160bd75a2924aebcb792d96624d88e1ce8/factor_bench/portfolio/backtest.py)下載原始 <code>backtest.py</code> 到手冊目錄以外。已有 NumPy 和 pandas 的環境可在手冊根目錄執行下列命令。[檢驗程式](check_factorbench.py)只執行指定 SHA-256 的來源，容許換行符轉換。測試資料全部合成。
 
 ~~~sh
-python scripts/check_factorbench.py ../backtest.py
+python benchmarks/check_factorbench.py ../backtest.py
 ~~~
 
 - 建倉與換股見上表。另設空頭占淨值 50%、年借券費 50 bp，每日扣 0.099206 bp。收盤日 t 的訊號在延遲一天時，首筆計入的報酬是 t+2。
@@ -48,11 +48,11 @@ python scripts/check_factorbench.py ../backtest.py
 
 下面換用[四天合成帳本](example.csv)。**A、B 是虛構策略**，和上面的兩組論文方法沒有對應關係。先猜哪個策略的日均收益較高，再猜哪個日 Sharpe 較高。
 
-在手冊根目錄用 Python 3.10 以上執行[試算程式](../scripts/cost_replay.py)，標準函式庫即可。第一行印結果。第二行用[圖表模板](../scripts/cost_replay.html)另存離線互動圖，瀏覽器打開後可切換口徑和費率。請指定新檔名，程式會保留原檔。
+在手冊根目錄用 Python 3.10 以上執行[試算程式](cost_replay.py)，標準函式庫即可。第一行印結果。第二行用[圖表模板](cost_replay.html)另存離線互動圖，瀏覽器打開後可切換口徑和費率。請指定新檔名，程式會保留原檔。
 
 ~~~sh
-python scripts/cost_replay.py
-python scripts/cost_replay.py --bps 12 --borrow 50 --html ../lab.html
+python benchmarks/cost_replay.py
+python benchmarks/cost_replay.py --bps 12 --borrow 50 --html ../lab.html
 ~~~
 
 | 費率與計費基礎 | A 淨均值 | B 淨均值 | 日 Sharpe 較高 |
@@ -78,11 +78,11 @@ python scripts/cost_replay.py --bps 12 --borrow 50 --html ../lab.html
 | `short_nav` | 計息空頭市值的絕對值除以當日期初淨值，無空頭填 0 |
 
 ~~~sh
-python scripts/cost_replay.py ../my.csv --bps 12 --borrow 50 --html ../my-lab.html
+python benchmarks/cost_replay.py ../my.csv --bps 12 --borrow 50 --html ../my-lab.html
 ~~~
 
 逐日淨收益（bp）= 毛收益 − 費率 × 計費成交比例 − 年借券費 × 空頭比例 ÷ 252。交易成本（transaction cost）與換手率（turnover）的單位先對齊。這裡把買賣總額除以二當作半換手對照，未從持倉反推成交。基準收益設為零，[日 Sharpe](https://web.stanford.edu/~wfsharpe/art/sr/SR.htm) 用淨收益均值除以樣本標準差，未年化。標準差為零時無定義。
 
 **什麼會推翻結論？** 先寫下要比較的指標、樣本外期間、可交易股票池與費率範圍。若排名在合理費率內互換，就撤回「領先對費率穩健」的判斷。若改變費率會改變下單、借券有上限、或成交衝擊隨規模變化，固定成交帳本無法回答容量問題，要重跑[執行模型](../guides/market-microstructure.md)。四天的例子只夠驗算，無法判定統計顯著性。
 
-[回到研究問題](../README.md) · [更多評測基準](../foundations/evaluation-benchmarks/overview.md) · [檢視算例測試](../scripts/test_cost_replay.py)
+[回到研究問題](../README.md) · [更多評測基準](../foundations/evaluation-benchmarks/overview.md) · [檢視算例測試](test_cost_replay.py)

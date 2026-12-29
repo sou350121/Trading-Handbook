@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-SAMPLE = Path(__file__).resolve().parents[1] / "benchmarks" / "example.csv"
+SAMPLE = Path(__file__).resolve().with_name("example.csv")
 COLUMNS = ["date", "strategy", "gross_bp", "buy_nav", "sell_nav", "short_nav"]
 
 

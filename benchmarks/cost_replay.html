@@ -37,7 +37,7 @@ code{overflow-wrap:anywhere}#instructions{margin:30px 0}
 </style>
 <header>TRADING HANDBOOK　/　01 <span id="badge">交易成本實驗</span></header>
 <h1>成交後，優勢還剩多少？</h1>
-<p id="instructions">這是離線圖表模板。在手冊根目錄執行 <code>python scripts/cost_replay.py --html lab.html</code>，再用瀏覽器開啟生成的 lab.html 並啟用 JavaScript。</p>
+<p id="instructions">這是離線圖表模板。在手冊根目錄執行 <code>python benchmarks/cost_replay.py --html lab.html</code>，再用瀏覽器開啟生成的 lab.html 並啟用 JavaScript。</p>
 <main hidden>
   <p class="muted" id="context"></p>
   <div class="controls">
@@ -82,7 +82,7 @@ code{overflow-wrap:anywhere}#instructions{margin:30px 0}
   </footer>
   <details><summary>如何用自己的資料重算？</summary>
     <p>照 benchmarks/example.csv 填寫同一批交易日的 A、B 兩組紀錄。毛收益以 bp 計，買額、賣額和空頭市值分別填入占期初淨值的非負比例。買賣金額不含現金腿。</p>
-    <code>python scripts/cost_replay.py ../my.csv --bps 12 --borrow 50 --html ../my-lab.html</code>
+    <code>python benchmarks/cost_replay.py ../my.csv --bps 12 --borrow 50 --html ../my-lab.html</code>
     <p>HTML 內含可推算組合統計的數據。請保留在本機。變更年借券費時，重新生成一份檔案。</p>
   </details>
 </main>
