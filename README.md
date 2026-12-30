@@ -13,7 +13,9 @@
 
 同一批 16 筆訂單，GRPO 改善了 11 筆。你會換掉原來的執行器嗎？[把成本加回去](benchmarks/execution.md)，會發現三筆惡化就抵銷了其他訂單的節省。這是按論文原表重建的模型成本。
 
-[開啟四篇論文的 18 組對照](benchmarks/lab.md)　也可以從自己的問題進入，試著改變 [QBX 的搜尋配對](benchmarks/qbx.md)、[訂單流的成交延遲](benchmarks/latency.md)或[風控的覆蓋目標](benchmarks/risk.md)。每組都有重算命令，原表與合成案例分開標記。
+**[第二輯 · 換個基準，結論還成立嗎？](benchmarks/evidence.md)**　從 2,166 日的[淨值帳本](benchmarks/trust.md)看懂「落後基準不到 0.16%，帳戶卻回撤 37.26%」。另有 [TimesFM 漲跌預測](benchmarks/baserate.md)與[日本國債新聞的年份線索](benchmarks/dating.md)。三篇共 12 組對照。
+
+**[第一輯 · 四篇論文的 18 組對照](benchmarks/lab.md)**　試著改變 [QBX 的搜尋配對](benchmarks/qbx.md)、[訂單流的成交延遲](benchmarks/latency.md)或[風控的覆蓋目標](benchmarks/risk.md)。兩輯都有離線互動圖和重算命令，原表與合成案例分開標記。
 
 <a name="先看這幾篇30-分鐘建立框架"></a>
 <a name="從研究問題走到最小驗證"></a>

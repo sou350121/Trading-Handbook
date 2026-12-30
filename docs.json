@@ -759,6 +759,10 @@
           {
             "group": "Overview",
             "pages": [
+              "benchmarks/evidence.md",
+              "benchmarks/baserate.md",
+              "benchmarks/dating.md",
+              "benchmarks/trust.md",
               "benchmarks/lab.md",
               "benchmarks/qbx.md",
               "benchmarks/latency.md",

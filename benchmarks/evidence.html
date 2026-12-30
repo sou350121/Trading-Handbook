@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>換個基準，結論還成立嗎？ · Trading Handbook 第二輯</title>
+<style>
+:root{--paper:#f6f5ee;--ink:#132f3c;--ink2:#254957;--brand:#006f65;--bad:#b64623;--mint:#abede0;--amber:#ffbe83;--muted:#52656b;--line:#d8ddd3;--card:#fffef9;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:25px 32px}
+h1,h2,h3,p,figure{margin:0}a{color:var(--brand);text-underline-offset:4px;text-decoration-thickness:1px}
+header,.flex,.labels,.bottom,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{font:700 13px/1.6 var(--mono);letter-spacing:.09em;border-bottom:2px solid var(--ink);padding-bottom:13px}
+header span{color:var(--brand);letter-spacing:.05em}
+h1{font:700 clamp(30px,3.65vw,44px)/1.34 "Noto Serif TC","PMingLiU",serif;margin:19px 0 7px;letter-spacing:-1px}
+h1 span{white-space:nowrap}h2{font-size:clamp(22px,2.25vw,27px);line-height:1.36}
+.small,footer{color:var(--muted);font-size:14px}
+#topics,#cases{display:flex;align-items:stretch;gap:6px}
+button{background:none;cursor:pointer;line-height:1.4;font:inherit;font-weight:640;color:inherit;border:1px solid transparent}
+button:hover{border-color:var(--brand)}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c47825;outline-offset:3px}
+#topics{padding:5px;background:#e8ebe4;border-radius:10px;margin:18px 0 22px}
+#topics button{flex:1;border-radius:7px;padding:10px 6px}
+#topics i{font:600 13px var(--mono);letter-spacing:.06em;margin-right:12px}
+#topics [aria-pressed=true]{background:var(--ink);color:white}
+#topics [aria-pressed=true] i{color:var(--amber)}
+#stamp{font-weight:650;font-size:13px;padding:4px 9px;background:#deeee8;color:#006157;border-radius:4px}
+#stamp.sim{background:#f8e7d2;color:#8c3a12}
+#cases{flex-wrap:wrap;margin:12px 0 16px}
+#cases button{font-size:14px;padding:6px 14px;border:1px solid #b9c8c2;border-radius:22px;background:var(--card)}
+#cases button:hover{border-color:var(--brand)}
+#cases [aria-pressed=true]{background:var(--brand);color:white;border-color:var(--brand)}
+.sheet{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(305px,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure,aside{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+figure{padding:22px 25px 18px}
+figcaption{font-weight:730;font-size:17px}
+#plot{margin:13px 0 12px;min-height:175px;display:flex;justify-content:space-evenly;flex-direction:column;gap:12px}
+.band{display:grid;grid-template-columns:99px 1fr 75px;align-items:center;gap:12px}
+.band b,.band strong{font:620 15px/1.5 var(--mono);white-space:nowrap}
+.band b{font-family:inherit;font-size:14px}.band strong{text-align:right}
+.track{background:#e9eee9;border-radius:2px;height:18px;position:relative}
+.track div{height:100%;position:absolute;top:0;border-radius:2px;background:currentColor}
+.track.zero:before,.track.half:before{content:"";display:block;position:absolute;width:1px;height:36px;top:-9px;left:50%;background:#788f91;z-index:2}
+.track.half:before{height:26px;top:-4px;border-left:1px dashed var(--ink);background:none}
+.negative{color:var(--bad)}.positive{color:var(--brand)}.missing{color:var(--muted)}.missing .track{background:repeating-linear-gradient(120deg,#f6f6ee,#f6f6ee 4px,#dfe5dd 4px,#dfe5dd 6px)}
+#foot{font-size:13px;color:var(--muted)}
+aside{background:var(--ink);color:white;padding:20px 24px;gap:8px}
+#what{font-size:14px;color:#d6e7e6}
+#value{font:650 clamp(35px,3.8vw,47px)/1.28 var(--mono);letter-spacing:-1.2px;color:var(--mint)}
+#value.warm{color:var(--amber)}#value small{font:550 16px "Noto Sans TC","Microsoft JhengHei",sans-serif;letter-spacing:0;margin-left:8px}
+#compare{font-size:15px;line-height:1.6;padding:0 0 13px;border-bottom:1px solid #49616b}
+#point{font-size:19px;font-weight:700;margin-top:3px;line-height:1.42}
+#why{font-size:14px;color:#e2eced}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}
+h3,summary{font-size:15px;font-weight:750}
+.details p{font-size:14px;line-height:1.72;color:#344e57;margin-top:5px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer}
+code{display:block;margin:10px 0;padding:12px;background:#e5ebe4;font:550 14px/1.6 var(--mono);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:15px 0 12px;gap:12px}footer a{font-weight:600}
+.history{display:flex;align-items:flex-start;height:142px;margin:4px 8px 5px 42px;position:relative;border-top:1px solid #789091}
+.history span{flex:1 1 0;background:#b24e2b;min-width:0;margin-right:1px}
+.history span.deep{background:#173d49}
+.history i{position:absolute;left:-42px;font:12px var(--mono);color:var(--muted);transform:translateY(-50%)}
+.history i:after{content:'';position:absolute}
+.history section{position:absolute;width:100%;left:0;border-top:1px dotted #cbd6d3;z-index:0;pointer-events:none}
+.history span{z-index:1}.years{display:flex;justify-content:space-between;margin-left:42px;font:12px var(--mono);color:var(--muted)}
+@media(max-width:800px){main{padding:18px}.sheet{grid-template-columns:1fr}.details{gap:15px}#plot{min-height:155px}#topics button{font-size:15px}figure,aside{padding:17px}#topics i{margin-right:6px}aside{gap:7px}#value{font-size:38px}}
+@media(max-width:565px){main{padding:14px}header{font-size:11px;gap:5px}h1{font-size:29px;margin:14px 0 8px}#topics i{display:block;margin:0 0 3px}#topics button{font-size:14px;line-height:1.42;padding:8px 2px}#topics{gap:3px;margin:15px 0}#cases{display:grid;grid-template-columns:repeat(2,1fr)}#cases button{font-size:13px;padding:7px 3px;border-radius:6px}figure,aside{padding:14px}.band{grid-template-columns:79px 1fr 60px;gap:7px}.band b,.band strong{font-size:12px}.track{height:14px}figcaption{font-size:15px}#plot{min-height:137px}#point{font-size:18px}#value{font-size:35px}.details{grid-template-columns:1fr}.history span{margin:0}.years{font-size:11px}footer{font-size:13px}.small{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>TRADING HANDBOOK　/　LAB 02 <span>三篇研究　·　十二組對照</span></header>
+<h1>換個基準，<span>結論還成立嗎？</span></h1>
+<p class="small">先猜結果，再切換一個條件。每張圖都附上產生它的命令，下載本頁即可離線操作。</p>
+<nav id="topics" aria-label="研究主題"></nav>
+<div class="flex"><h2 id="question"></h2><span id="stamp"></span></div>
+<div id="cases" role="group" aria-label="比較設定"></div>
+<div class="sheet">
+<figure><figcaption id="metric"></figcaption><div id="plot"></div><p id="foot"></p></figure>
+<aside aria-live="polite"><p id="what"></p><div id="value"></div><p id="compare"></p><div id="point"></div><p id="why"></p></aside>
+</div>
+<div class="details">
+<section><h3>這裡能驗證什麼？</h3><p id="scope"></p></section>
+<section><h3>怎樣才會改變判斷？</h3><p id="reverse"></p></section>
+</div>
+<details open><summary>在手冊根目錄重算這一組</summary>
+<code id="cmd"></code>
+<p class="small">Python 3.10 以上，僅用標準函式庫。瀏覽器顯示隨書提供的計算結果。執行 python -B benchmarks/evidence.py 可重算全部十二組並核對本頁。</p>
+</details>
+<footer><a id="guide">看實驗方法與原始資料 ↗</a><a id="source">讀論文 ↗</a><a href="https://github.com/sou350121/Trading-Handbook/blob/main/benchmarks/evidence.md">第二輯導讀 ↗</a><span>只有點開連結才會連網</span></footer>
+</main>
+<script id="snapshots" type="application/json">{"baserate":[{"command":"python benchmarks/baserate.py --universe nasdaq --horizon 2 --json","model_accuracy":0.4818291612,"always_up_accuracy":0.4458168643,"always_down_accuracy":0.5541831357,"excess_accuracy":0.0360122969,"n_windows":207,"omitted_folds":[],"weighting":"fold","folds":[{"fold":0,"n_windows":66,"excess_accuracy":-0.0151515152},{"fold":1,"n_windows":69,"excess_accuracy":-0.0434782609},{"fold":2,"n_windows":72,"excess_accuracy":0.1666666667}]},{"command":"python benchmarks/baserate.py --universe nasdaq --horizon 2 --omit-fold 2 --json","model_accuracy":0.5352437418,"always_up_accuracy":0.5645586298,"always_down_accuracy":0.4354413702,"excess_accuracy":-0.029314888,"n_windows":135,"omitted_folds":[2],"weighting":"fold","folds":[{"fold":0,"n_windows":66,"excess_accuracy":-0.0151515152},{"fold":1,"n_windows":69,"excess_accuracy":-0.0434782609}]},{"command":"python benchmarks/baserate.py --universe nasdaq --horizon 128 --json","model_accuracy":0.6297211243,"always_up_accuracy":0.7104926072,"always_down_accuracy":0.2895073928,"excess_accuracy":-0.0807714829,"n_windows":207,"omitted_folds":[],"weighting":"fold","folds":[{"fold":0,"n_windows":66,"excess_accuracy":-0.0454545455},{"fold":1,"n_windows":69,"excess_accuracy":-0.0579710145},{"fold":2,"n_windows":72,"excess_accuracy":-0.1388888889}]},{"command":"python benchmarks/baserate.py --universe sp500 --horizon 128 --json","model_accuracy":0.6413422075,"always_up_accuracy":0.6580858048,"always_down_accuracy":0.3419141952,"excess_accuracy":-0.0167435974,"n_windows":948,"omitted_folds":[],"weighting":"fold","folds":[{"fold":0,"n_windows":312,"excess_accuracy":-0.0032051282},{"fold":1,"n_windows":315,"excess_accuracy":-0.0158730159},{"fold":2,"n_windows":321,"excess_accuracy":-0.031152648}]}],"dating":[{"command":"python benchmarks/dating.py --preset opus-primary --json","data_status":"paper_rounded_aggregate_transcription","sample_n":300,"correct_year_n":258,"wrong_year_n":40,"undated_year_n":2,"correct_ba_pct":81.2,"wrong_ba_pct":50.4,"year_gap_pp":30.8,"year_gap_ci95_pp":[16.7,45.4],"following_pp":28.4,"following_ci95_pp":[21.2,35.9],"date_change_rate_pct":null,"overall_ba_pct":77.2},{"command":"python benchmarks/dating.py --preset opus-strong --json","data_status":"paper_rounded_aggregate_transcription","sample_n":300,"correct_year_n":159,"wrong_year_n":140,"undated_year_n":1,"correct_ba_pct":72.1,"wrong_ba_pct":51.4,"year_gap_pp":20.7,"year_gap_ci95_pp":[9.2,32.4],"following_pp":43.8,"following_ci95_pp":[37.9,49.8],"date_change_rate_pct":null,"overall_ba_pct":61.6},{"command":"python benchmarks/dating.py --preset gpt-strong --json","data_status":"paper_rounded_aggregate_transcription","sample_n":300,"correct_year_n":152,"wrong_year_n":148,"undated_year_n":0,"correct_ba_pct":64.4,"wrong_ba_pct":57.1,"year_gap_pp":7.3,"year_gap_ci95_pp":[-3.8,18.6],"following_pp":37.1,"following_ci95_pp":[30.5,43.7],"date_change_rate_pct":null,"overall_ba_pct":60.8},{"command":"python benchmarks/dating.py --preset content-control --json","data_status":"constructed_counterexample_not_paper","sample_n":80,"correct_year_n":40,"wrong_year_n":40,"undated_year_n":0,"correct_ba_pct":80.0,"wrong_ba_pct":50.0,"year_gap_pp":30.0,"year_gap_ci95_pp":null,"following_pp":0.0,"following_ci95_pp":null,"date_change_rate_pct":0.0,"overall_ba_pct":65.0}],"trust":[{"command":"python benchmarks/trust.py --series --json","max_drawdown_pct":37.2595741614,"worst_relative_shortfall_bps":15.9367139345,"worst_relative_date":"2025-09-09","floor_violations":0,"safe_max_drawdown_pct":37.2538039541,"trough":"2020-03-20","peak":"2020-02-11","months":[["2017-02",0.37363],["2017-03",2.187497],["2017-04",2.78944],["2017-05",1.536574],["2017-06",1.490218],["2017-07",2.009539],["2017-08",2.415057],["2017-09",0.705421],["2017-10",0.974249],["2017-11",1.033778],["2017-12",0.686002],["2018-01",1.677982],["2018-02",9.665556],["2018-03",9.587061],["2018-04",8.632668],["2018-05",8.0395],["2018-06",4.436195],["2018-07",4.102201],["2018-08",1.707436],["2018-09",1.458967],["2018-10",10.823964],["2018-11",8.751069],["2018-12",18.476749],["2019-01",15.352985],["2019-02",5.904075],["2019-03",4.494462],["2019-04",0.94954],["2019-05",6.094871],["2019-06",3.609506],["2019-07",2.236456],["2019-08",5.344165],["2019-09",2.371763],["2019-10",4.313159],["2019-11",1.161676],["2019-12",1.781131],["2020-01",3.744642],["2020-02",13.044666],["2020-03",37.259574],["2020-04",29.609565],["2020-05",21.390398],["2020-06",14.960272],["2020-07",12.958395],["2020-08",7.509948],["2020-09",8.074726],["2020-10",7.236291],["2020-11",2.701058],["2020-12",2.167767],["2021-01",4.556942],["2021-02",3.189618],["2021-03",3.85777],["2021-04",1.434489],["2021-05",3.442952],["2021-06",3.655461],["2021-07",3.620953],["2021-08",1.795697],["2021-09",4.558128],["2021-10",3.172805],["2021-11",6.220677],["2021-12",4.380602],["2022-01",6.106052],["2022-02",7.528797],["2022-03",7.8216],["2022-04",8.477735],["2022-05",11.504293],["2022-06",17.471544],["2022-07",16.500727],["2022-08",11.924469],["2022-09",20.802422],["2022-10",20.190649],["2022-11",13.974668],["2022-12",11.821832],["2023-01",9.921954],["2023-02",7.545755],["2023-03",10.936282],["2023-04",8.266247],["2023-05",8.565971],["2023-06",6.209464],["2023-07",3.370718],["2023-08",4.256793],["2023-09",6.951356],["2023-10",9.927777],["2023-11",5.980059],["2023-12",1.786558],["2024-01",1.815136],["2024-02",1.314129],["2024-03",0.913192],["2024-04",4.960155],["2024-05",3.904459],["2024-06",3.050523],["2024-07",2.240662],["2024-08",4.755685],["2024-09",2.803741],["2024-10",2.368014],["2024-11",2.326348],["2024-12",7.231091],["2025-01",7.758789],["2025-02",3.8827],["2025-03",6.955293],["2025-04",14.990813],["2025-05",6.380159],["2025-06",2.087198],["2025-07",2.492146],["2025-08",1.756337],["2025-09",0.887706]],"experiment":"observed_account_recalculation","observations":2166,"start_date":"2017-02-07","end_date":"2025-09-18"},{"command":"python benchmarks/trust.py --series --rho 0 --json","max_drawdown_pct":37.2826360743,"worst_relative_shortfall_bps":79.6835696726,"worst_relative_date":"2025-09-09","floor_violations":0,"safe_max_drawdown_pct":37.2538039541,"trough":"2020-03-20","peak":"2020-02-11","months":[["2017-02",0.37363],["2017-03",2.187497],["2017-04",2.78944],["2017-05",1.536574],["2017-06",1.485048],["2017-07",2.004396],["2017-08",2.426348],["2017-09",0.705421],["2017-10",0.942905],["2017-11",1.04723],["2017-12",0.686222],["2018-01",1.677982],["2018-02",9.669107],["2018-03",9.586546],["2018-04",8.638578],["2018-05",8.075537],["2018-06",4.478674],["2018-07",4.144829],["2018-08",1.713396],["2018-09",1.456104],["2018-10",10.845817],["2018-11",8.77343],["2018-12",18.496727],["2019-01",15.373729],["2019-02",5.922514],["2019-03",4.512956],["2019-04",0.960804],["2019-05",6.093896],["2019-06",3.604832],["2019-07",2.199032],["2019-08",5.310453],["2019-09",2.354987],["2019-10",4.289814],["2019-11",1.161676],["2019-12",1.781131],["2020-01",3.746536],["2020-02",13.044666],["2020-03",37.282636],["2020-04",29.672725],["2020-05",21.487869],["2020-06",15.036503],["2020-07",13.044737],["2020-08",7.587447],["2020-09",8.14015],["2020-10",7.276993],["2020-11",2.743751],["2020-12",2.191469],["2021-01",4.564983],["2021-02",3.209506],["2021-03",3.960826],["2021-04",1.608179],["2021-05",3.442952],["2021-06",3.657429],["2021-07",3.620954],["2021-08",1.736718],["2021-09",4.542571],["2021-10",3.229072],["2021-11",6.220507],["2021-12",4.380428],["2022-01",6.111561],["2022-02",7.519088],["2022-03",7.762049],["2022-04",8.477826],["2022-05",11.484631],["2022-06",17.451707],["2022-07",16.502743],["2022-08",11.984216],["2022-09",20.859141],["2022-10",20.28581],["2022-11",14.05588],["2022-12",11.936803],["2023-01",10.039402],["2023-02",7.679679],["2023-03",11.065295],["2023-04",8.413214],["2023-05",8.653569],["2023-06",6.31607],["2023-07",3.486159],["2023-08",4.279526],["2023-09",6.97345],["2023-10",9.949162],["2023-11",6.002382],["2023-12",1.785463],["2024-01",1.815137],["2024-02",1.314129],["2024-03",0.913434],["2024-04",4.960155],["2024-05",3.90446],["2024-06",3.093647],["2024-07",2.270727],["2024-08",4.782823],["2024-09",2.803978],["2024-10",2.368015],["2024-11",2.326349],["2024-12",7.231091],["2025-01",7.758789],["2025-02",3.881187],["2025-03",6.974863],["2025-04",15.008692],["2025-05",6.399839],["2025-06",2.12938],["2025-07",2.505298],["2025-08",1.788953],["2025-09",0.887707]],"experiment":"fixed_path_capital_replay","observations":2166,"start_date":"2017-02-07","end_date":"2025-09-18"},{"command":"python benchmarks/trust.py --series --rho 0.95 --json","max_drawdown_pct":37.2552466834,"worst_relative_shortfall_bps":3.9841784836,"worst_relative_date":"2025-09-09","floor_violations":0,"safe_max_drawdown_pct":37.2538039541,"trough":"2020-03-20","peak":"2020-02-11","months":[["2017-02",0.37363],["2017-03",2.187497],["2017-04",2.78944],["2017-05",1.536574],["2017-06",1.491187],["2017-07",2.010503],["2017-08",2.41294],["2017-09",0.705421],["2017-10",0.980123],["2017-11",1.031255],["2017-12",0.68596],["2018-01",1.677982],["2018-02",9.66489],["2018-03",9.587157],["2018-04",8.63156],["2018-05",8.032745],["2018-06",4.428233],["2018-07",4.094211],["2018-08",1.706318],["2018-09",1.459504],["2018-10",10.819868],["2018-11",8.746878],["2018-12",18.473004],["2019-01",15.349098],["2019-02",5.900619],["2019-03",4.490996],["2019-04",0.947429],["2019-05",6.095053],["2019-06",3.610382],["2019-07",2.243474],["2019-08",5.350487],["2019-09",2.374911],["2019-10",4.31754],["2019-11",1.161676],["2019-12",1.781131],["2020-01",3.744287],["2020-02",13.044667],["2020-03",37.255247],["2020-04",29.597713],["2020-05",21.372108],["2020-06",14.945968],["2020-07",12.942194],["2020-08",7.495405],["2020-09",8.062449],["2020-10",7.228659],["2020-11",2.693053],["2020-12",2.163325],["2021-01",4.555436],["2021-02",3.185884],["2021-03",3.838407],["2021-04",1.401856],["2021-05",3.442952],["2021-06",3.655092],["2021-07",3.620953],["2021-08",1.806743],["2021-09",4.561043],["2021-10",3.162261],["2021-11",6.220709],["2021-12",4.380635],["2022-01",6.105021],["2022-02",7.530613],["2022-03",7.832738],["2022-04",8.477718],["2022-05",11.507971],["2022-06",17.475254],["2022-07",16.50035],["2022-08",11.913294],["2022-09",20.791813],["2022-10",20.172851],["2022-11",13.959478],["2022-12",11.800328],["2023-01",9.899987],["2023-02",7.520707],["2023-03",10.912152],["2023-04",8.238759],["2023-05",8.549587],["2023-06",6.189525],["2023-07",3.349126],["2023-08",4.252548],["2023-09",6.94723],["2023-10",9.923783],["2023-11",5.97589],["2023-12",1.786763],["2024-01",1.815136],["2024-02",1.314129],["2024-03",0.913146],["2024-04",4.960155],["2024-05",3.904459],["2024-06",3.042477],["2024-07",2.235055],["2024-08",4.750625],["2024-09",2.803697],["2024-10",2.368014],["2024-11",2.326348],["2024-12",7.231091],["2025-01",7.758789],["2025-02",3.882982],["2025-03",6.951646],["2025-04",14.987482],["2025-05",6.376492],["2025-06",2.079338],["2025-07",2.489697],["2025-08",1.750265],["2025-09",0.887706]],"experiment":"fixed_path_capital_replay","observations":2166,"start_date":"2017-02-07","end_date":"2025-09-18"},{"command":"python benchmarks/trust.py --series --safe-shock 0.4 --shock-row 700 --json","max_drawdown_pct":60.0701482096,"worst_relative_shortfall_bps":15.9367139345,"worst_relative_date":"2025-09-09","floor_violations":0,"safe_max_drawdown_pct":60.0651171779,"trough":"2020-03-20","peak":"2019-11-15","months":[["2017-02",0.37363],["2017-03",2.187497],["2017-04",2.78944],["2017-05",1.536574],["2017-06",1.490218],["2017-07",2.009539],["2017-08",2.415057],["2017-09",0.705421],["2017-10",0.974249],["2017-11",1.033778],["2017-12",0.686002],["2018-01",1.677982],["2018-02",9.665556],["2018-03",9.587061],["2018-04",8.632668],["2018-05",8.0395],["2018-06",4.436195],["2018-07",4.102201],["2018-08",1.707436],["2018-09",1.458967],["2018-10",10.823964],["2018-11",8.751069],["2018-12",18.476749],["2019-01",15.352985],["2019-02",5.904075],["2019-03",4.494462],["2019-04",0.94954],["2019-05",6.094871],["2019-06",3.609506],["2019-07",2.236456],["2019-08",5.344165],["2019-09",2.371763],["2019-10",4.313159],["2019-11",40.259559],["2019-12",40.457931],["2020-01",39.029724],["2020-02",44.659069],["2020-03",60.070148],["2020-04",55.201457],["2020-05",49.970538],["2020-06",45.878217],["2020-07",44.604163],["2020-08",41.136611],["2020-09",41.496053],["2020-10",40.852438],["2020-11",37.960704],["2020-12",31.193144],["2021-01",29.891113],["2021-02",28.012429],["2021-03",24.480956],["2021-04",20.859219],["2021-05",20.523406],["2021-06",19.963945],["2021-07",19.589503],["2021-08",17.45287],["2021-09",18.76262],["2021-10",17.583474],["2021-11",16.95322],["2021-12",15.323731],["2022-01",14.265683],["2022-02",15.564788],["2022-03",15.832145],["2022-04",16.43126],["2022-05",19.194803],["2022-06",24.643484],["2022-07",23.757033],["2022-08",19.578464],["2022-09",27.684899],["2022-10",27.126292],["2022-11",21.450495],["2022-12",19.484746],["2023-01",17.749973],["2023-02",15.580272],["2023-03",18.676153],["2023-04",16.238151],["2023-05",16.511828],["2023-06",14.360108],["2023-07",11.768056],["2023-08",11.693571],["2023-09",14.178836],["2023-10",16.924066],["2023-11",13.282984],["2023-12",7.740468],["2024-01",3.816799],["2024-02",2.17424],["2024-03",0.913192],["2024-04",4.960155],["2024-05",3.904459],["2024-06",3.050523],["2024-07",2.240662],["2024-08",4.755685],["2024-09",2.803741],["2024-10",2.368014],["2024-11",2.326348],["2024-12",7.231091],["2025-01",7.758789],["2025-02",3.8827],["2025-03",6.955293],["2025-04",14.990813],["2025-05",6.380159],["2025-06",2.087198],["2025-07",2.492146],["2025-08",1.756337],["2025-09",0.887706]],"experiment":"synthetic_common_shock_on_fixed_path","observations":2166,"start_date":"2017-02-07","end_date":"2025-09-18"}]}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('snapshots').textContent);
+const meta=[
+  ['baserate','方向預測','模型的領先，靠的是哪一段？','2607.12248v1',
+   ['NASDAQ · 2 日','移除最後一期','NASDAQ · 128 日','S&P 500 · 128 日']],
+  ['dating','新聞日期','猜對年份，能證明模型偷看了未來嗎？','2612.28838v1',
+   ['Opus · 基本遮罩','Opus · 強遮罩','GPT · 強遮罩','不讀日期的反例']],
+  ['trust','帳戶回撤','緊跟 Safe 基準，帳戶就不會大跌嗎？','2611.04826v1',
+   ['原帳本 · 80%','核心占比 0%','核心占比 95%','共同下跌 40%']]
+];
+const el=id=>document.getElementById(id);
+const put=(id,s)=>{el(id).textContent=s;};
+const signed=(x,n=2)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(n);
+function buttons(id,labels,fn,selected){
+  const holder=el(id);holder.replaceChildren();
+  labels.forEach((label,i)=>{
+    const b=document.createElement('button');
+    if(id==='topics'){
+      const num=document.createElement('i');num.textContent='0'+(i+1);b.append(num);
+    }
+    b.append(label);b.setAttribute('aria-pressed',i===selected?'true':'false');
+    b.onclick=()=>{
+      for(const item of holder.children)item.setAttribute('aria-pressed',String(item===b));
+      fn(i);
+    };holder.append(b);
+  });
+}
+function headline(num,unit,warm){
+  const v=el('value');v.className=warm?'warm':'';v.textContent=num;
+  const small=document.createElement('small');small.textContent=unit;v.append(small);
+}
+function bar(label,number,show,center,color){
+  const row=document.createElement('div');row.className='band '+color;
+  const key=document.createElement('b');key.textContent=label;
+  const track=document.createElement('div');track.className='track '+(center?'zero':'half');
+  const ink=document.createElement('div');ink.style.width=Math.abs(number)+'%';
+  ink.style.left=((center?50:0)+Math.min(number,0))+'%';track.append(ink);
+  const value=document.createElement('strong');value.textContent=show;
+  row.append(key,track,value);el('plot').append(row);
+}
+function forecast(d,i){
+  put('stamp','作者結果 · 分期重算');
+  put('metric','相較永遠猜漲的準確率差 · 百分點');
+  ['2020–2021','2022–2023','2024–2025'].forEach((name,j)=>{
+    const r=d.folds.find(f=>f.fold===j);
+    if(!r){bar(name,0,'已移除',true,'missing');return;}
+    const gap=100*r.excess_accuracy;
+    bar(name,gap*2.5,signed(gap),true,gap<0?'negative':'positive');
+  });
+  put('foot','中央為零，左右各 20 個百分點。各期等權，合計 '+d.n_windows+' 個預測視窗。');
+  put('what','TimesFM 微調模型減去永遠猜漲');
+  headline(signed(100*d.excess_accuracy),'個百分點',d.excess_accuracy<0);
+  put('compare','模型 '+(100*d.model_accuracy).toFixed(2)+'%　·　猜漲 '+(100*d.always_up_accuracy).toFixed(2)+'%　·　猜跌 '+(100*d.always_down_accuracy).toFixed(2)+'%');
+  put('point',['只有最後一期領先','拿掉同一段，優勢翻轉','三期都落後簡單基準','換股票池，三期仍落後'][i]);
+  put('why',[
+    '三期分別少猜對 1 次、少 3 次、多 12 次。按「移除最後一期」，看看結論有多依賴最後那 72 個視窗。',
+    '只看前兩期，模型分別命中 41/66、31/69。這項事後檢查能指出依賴性，不能用來挑選未來交易期。',
+    '準確率超過六成，仍然比每次都猜漲差。改用 S&P 500 的相同預測跨度再驗一次。',
+    '方向差距比 NASDAQ 小。股票數、行業和價格都不同，不能據此歸因為某個市場比較好預測。'][i]);
+  put('scope','作者公開未參與訓練股票的分期結果。每期用相同的有效視窗對照，再平均各期差距。固定猜跌是本頁加算的反向基準。視窗數不等於獨立樣本數。');
+  put('reverse','先固定未來測試期、預測跨度和當時的成分股。若多段樣本都能超過永遠猜漲，且移除任一期仍領先，才值得再測扣費後的收益。');
+}
+function dating(d,i){
+  const control=i===3;
+  put('stamp',control?'構造反例 · 逐筆計分':'原文彙總 · 年份分組');
+  put('metric',control?'構造的方向預測 · 平衡準確率':'日本國債殖利率方向 · 平衡準確率');
+  const b=(label,v,c)=>bar(label,v,v.toFixed(1)+'%',false,c);
+  b('猜對年份',d.correct_ba_pct,'positive');b('猜錯年份',d.wrong_ba_pct,'');b('全部樣本',d.overall_ba_pct,'');
+  put('foot','虛線為 50%。猜對 '+d.correct_year_n+' 筆，猜錯 '+d.wrong_year_n+' 筆，年份無法解析 '+d.undated_year_n+' 筆。');
+  put('what','猜對組減去猜錯組');
+  headline(signed(d.year_gap_pp,1),'個百分點',false);
+  put('compare',control?'80 筆預測中，改日期後有 0 筆改變。':'原文 95% 區間　'+d.year_gap_ci95_pp.map(x=>signed(x,1)).join(' 至 ')+' 個百分點');
+  put('point',['差距大，仍有其他解釋','遮住數字，仍能辨認年代','年份組差距的區間跨過零','不讀日期，也能差 30 個百分點'][i]);
+  put('why',control?'容易辨識年份的內容，方向也比較好猜。這個特意設計的例子，足以推翻「有差距就必有洩漏」。':
+    '把日期提前 250 個交易日，預測和錯置日期後實際走勢的平衡吻合度提高 '+d.following_pp.toFixed(1)+' 個百分點。這是另一項測試，不能當成改口的文章比例。');
+  put('scope',control?'兩組各 40 筆，每組實際漲跌各半。預測只隨內容難度變化，年份線索完全沒有進入預測。':
+    (i===2?'GPT-5.5':'Claude Opus 5.5')+' 的 300 篇新聞、20 日預測。漲跌兩類的命中率各占一半。缺少逐篇回答，無法重算原文群集區間。');
+  put('reverse','把同一段文本的日期隨機替換，固定模型、評分和真實結果。若改日期後預測不動，單憑年份分組差異，就不足以主張模型利用了日期。');
+}
+function account(d,i){
+  put('stamp',['作者逐日帳本','固定路徑重配','固定路徑重配','合成衝擊 · 原帳本重算'][i]);
+  put('metric','每月最深回撤 · 從當時帳戶高點計算');
+  const chart=document.createElement('div');chart.className='history';
+  const ys=document.createElement('div');ys.className='years';
+  const label='柱越長回撤越深，最深為 '+d.max_drawdown_pct.toFixed(2)+'%';
+  chart.setAttribute('role','img');chart.setAttribute('aria-label',label);
+  for(const scale of [0,20,40,60]){
+    const tag=document.createElement('i');tag.textContent=scale+'%';tag.style.top=scale/70*100+'%';chart.append(tag);
+    const band=document.createElement('section');band.style.top=tag.style.top;chart.append(band);
+  }
+  for(const [m,v] of d.months){
+    const bar=document.createElement('span');bar.style.height=(v/70*100)+'%';
+    if(m===d.trough.slice(0,7))bar.className='deep';
+    bar.title=m+'　回撤 '+v.toFixed(2)+'%';chart.append(bar);
+  }
+  ys.style.position='relative';ys.style.height='15px';
+  for(const [ix,month] of [d.months[0][0],'2020-01','2023-01',d.months[d.months.length-1][0]].entries()){
+    const t=document.createElement('span');t.textContent=ix===0||ix===3?month.replace('-','.'):month.slice(0,4);
+    t.style.position='absolute';
+    if(ix===3)t.style.right='0';
+    else if(ix===0)t.style.left='0';
+    else{t.style.left=(d.months.findIndex(v=>v[0]===month)+0.5)/d.months.length*100+'%';t.style.transform='translateX(-50%)';}
+    ys.append(t);
+  }
+  el('plot').append(chart,ys);
+  put('foot','共 '+d.observations.toLocaleString('en-US')+' 日。最深回撤從 '+d.peak+' 的高點跌至 '+d.trough+'。');
+  put('what','帳戶自身的最大回撤');
+  headline(d.max_drawdown_pct.toFixed(2)+'%','',true);
+  put('compare','相對 Safe 最多落後 '+d.worst_relative_shortfall_bps.toFixed(2)+' bp（'+d.worst_relative_date+'）');
+  put('point',['Safe 也會下跌','撤掉核心，相對差距擴大','更貼近基準，仍承擔市場下跌','一起下跌，比例不變'][i]);
+  put('why',i===3?'試算讓兩個帳戶從 2019-11-18 同時乘上 0.6。相對落後仍和原帳本相同，帳戶本身的回撤卻加深。':
+    'Safe 基準本身曾回撤 '+d.safe_max_drawdown_pct.toFixed(2)+'%。相對差距拿同一天的基準來比，回撤則拿自己之前的高點來比。');
+  put('scope','Safe 仍持有資產。原帳本以初始資金的 80% 追蹤 Safe，其餘配置於可調整部位。切換占比只對已扣成本的既有路徑重配，不重跑控制器。');
+  put('reverse','若目標是守住本金，另設可接受的帳戶回撤上限，再測基準同步下跌。相對基準的保護條件不能保證這條上限。1 bp 等於 0.01 個百分點。');
+}
+function openTopic(n){
+  const [key,,title,article,labels]=meta[n];put('question',title);
+  el('guide').href='https://github.com/sou350121/Trading-Handbook/blob/main/benchmarks/'+key+'.md';
+  el('source').href='https://arxiv.org/html/'+article;
+  function show(i){
+    const d=data[key][i];el('plot').replaceChildren();
+    el('stamp').className=((n===1&&i===3)||(n===2&&i>0))?'sim':'';
+    [forecast,dating,account][n](d,i);put('cmd',d.command);
+  }
+  buttons('cases',labels,show,0);show(0);
+}
+buttons('topics',meta.map(t=>t[1]),openTopic,0);openTopic(0);
+</script>
+</body>
+</html>
