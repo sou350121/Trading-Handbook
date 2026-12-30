@@ -759,6 +759,11 @@
           {
             "group": "Overview",
             "pages": [
+              "benchmarks/lab.md",
+              "benchmarks/qbx.md",
+              "benchmarks/latency.md",
+              "benchmarks/execution.md",
+              "benchmarks/risk.md",
               "benchmarks/overview.md"
             ]
           }

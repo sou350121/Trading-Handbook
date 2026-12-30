@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>交易研究實驗室 · Trading Handbook</title>
+<style>
+:root{--paper:#f7f6ef;--ink:#122d38;--dim:#485f65;--sea:#006d62;--warm:#a54221;--line:#cbd3cd;--tint:#e8eee8;--card:#fffef9}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 4.5vw 36px;max-width:1190px;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+header,footer,.row,.tabs,.choices,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:2px solid var(--ink);padding-bottom:13px;font-size:13px;font-weight:750;letter-spacing:.13em}
+header span{color:var(--sea);letter-spacing:.05em}
+h1,h2,p,figure{margin:0}h1{font:700 clamp(27px,3.35vw,43px)/1.35 Georgia,"PMingLiU",serif;margin:21px 0 6px;letter-spacing:-.02em}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;background:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc7037;outline-offset:3px}
+button:hover{border-color:var(--sea)}
+#sub,.muted,footer{font-size:14px;color:var(--dim)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:21px 0;background:#e8eae5;padding:5px;border-radius:10px}
+.tabs button{padding:11px 8px;border-radius:7px;font-size:16px;font-weight:670}
+.tabs i{font:600 12px ui-monospace,monospace;opacity:.8;margin-right:10px;letter-spacing:.1em}
+.tabs [aria-pressed=true]{background:var(--ink);color:white}
+.tabs [aria-pressed=true] i{color:#f9c380;opacity:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--sea);background:#dfede6;border-radius:4px;padding:3px 8px}
+.tag.sim{background:#f5e7d5;color:#893b12}
+.choices{justify-content:start;gap:6px;margin:11px 0 17px}
+.choices button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 15px;font-size:14px;font-weight:600}
+.choices button:hover{border-color:var(--sea)}
+.choices [aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+h2{font-size:clamp(20px,2vw,25px);letter-spacing:-.02em}
+.panel{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(280px,1fr);border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+figure{padding:21px 26px 20px;min-width:0;display:flex;flex-direction:column}
+figcaption{font-weight:740;letter-spacing:.01em}
+#plot{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:7px;margin:16px 0;min-height:188px}
+.bar{display:grid;align-items:center;grid-template-columns:92px minmax(70px,1fr) 91px;gap:9px;font-size:14px}
+.bar strong{text-align:right;font:650 14px ui-monospace,Consolas,monospace}
+.track{height:14px;position:relative;background:#f0f1ed;border-radius:2px}
+.track span{position:absolute;top:0;bottom:0;border-radius:2px}
+.track:after{content:"";position:absolute;left:var(--zero);top:-3px;bottom:-3px;width:1px;background:#63787a}
+.disabled{color:#66747a}.disabled .track{background:repeating-linear-gradient(135deg,#f7f7f2 0 4px,#ebede9 4px 6px)}
+#caption{font-size:13px;color:var(--dim);line-height:1.65}
+aside{background:#132f3a;color:#fbfcf7;padding:24px 26px;display:flex;flex-direction:column;justify-content:center}
+#eyebrow{font-size:14px;color:#d1e6e1}
+#big{font:600 clamp(34px,4vw,51px)/1.22 ui-monospace,Consolas,monospace;letter-spacing:-.055em;color:#87e4cc;margin:9px 0}
+#big.negative{color:#ffc392}#secondary{font-size:15px;color:#e4ecee;padding-bottom:18px;border-bottom:1px solid #57737b}
+#finding{font-weight:700;font-size:18px;margin:17px 0 5px}
+#why{font-size:14px;color:#d2e3e4;line-height:1.75}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:18px 0 16px}
+.evidence h3{font-size:14px;margin:0 0 5px}
+.evidence p{color:var(--dim);font-size:14px}
+details{border-top:1px solid var(--line);padding:12px 0 14px;font-size:14px}
+summary{cursor:pointer;font-weight:650}
+code{display:block;padding:11px 15px;margin:9px 0;background:#e6ece7;overflow-wrap:anywhere;user-select:all}
+footer{border-top:2px solid var(--ink);padding-top:12px;font-size:13px}
+@media(max-width:820px){.panel{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}.tabs button{padding:9px 6px;text-align:left}aside{grid-row:1}#plot{min-height:145px}.evidence{grid-template-columns:1fr;gap:13px}#secondary{padding-bottom:10px}#finding{margin-top:10px}#big{margin:4px 0}}
+@media(max-width:480px){body{padding:17px 15px 28px}header{font-size:11px;letter-spacing:.08em}.tabs{gap:4px;margin:15px 0}.tabs button{font-size:14px}.tabs i{margin-right:6px}.choices button{font-size:13px;padding:5px 10px}.row{gap:5px}.panel{border-radius:9px}aside,figure{padding:17px 15px}.bar{grid-template-columns:73px minmax(48px,1fr) 74px;font-size:12px;gap:6px}.bar strong{font-size:12px}#why{font-size:14px}#plot{gap:8px}#secondary{font-size:14px}footer{align-items:start}}
+</style>
+<header>TRADING HANDBOOK　/　LAB <span>04 篇研究 · 18 組對照</span></header>
+<h1>改一個假設，結論還站得住嗎？</h1>
+<p id="sub">先選研究問題，再切換條件。每個數字都可用下方的 Python 命令離線重算。</p>
+<nav class="tabs" aria-label="選擇研究問題"></nav>
+<noscript>請在本機瀏覽器開啟這份 HTML 並啟用 JavaScript，或直接執行四篇實驗的 Python 命令。</noscript>
+<main hidden>
+  <div class="row"><h2 id="question"></h2><span id="status" class="tag"></span></div>
+  <div id="cases" class="choices" role="group" aria-label="切換實驗設定"></div>
+  <div class="panel">
+    <figure>
+      <figcaption id="metric"></figcaption>
+      <div id="plot"></div>
+      <p id="caption"></p>
+    </figure>
+    <aside aria-live="polite" aria-atomic="true">
+      <p id="eyebrow"></p><p id="big"></p><p id="secondary"></p>
+      <p id="finding"></p><p id="why"></p>
+    </aside>
+  </div>
+  <section class="evidence">
+    <div><h3>原論文提供什麼？</h3><p id="source"></p></div>
+    <div><h3>什麼結果會改變判斷？</h3><p id="boundary"></p></div>
+  </section>
+  <details><summary>重跑這一組，檢查每個數字</summary>
+    <p>在手冊根目錄執行。需要 Python 3.10 以上，無需下載套件或連接模型。</p>
+    <code id="cmd"></code>
+    <p>拿掉 --json 可看文字版。用 python benchmarks/lab.py 核對十八組計算。若切換設定，這條命令也會更新。</p>
+  </details>
+</main>
+<footer><a id="paper" target="_blank" rel="noopener noreferrer">原始論文 ↗</a><a id="guide" target="_blank" rel="noopener noreferrer">計算方法與資料 ↗</a><span>離線運算 · 僅點擊連結時離開本機</span></footer>
+<script type="application/json" id="results">
+{
+  "qbx": [
+    {
+      "command": "python benchmarks/qbx.py --json",
+      "n": 8,
+      "delta": 0.0034875,
+      "median": 0.00075,
+      "wins": 4,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": -0.0032,
+        "1": 0.0181,
+        "2": 0.0015,
+        "3": 0.0,
+        "4": 0.0089,
+        "5": -0.0002,
+        "6": 0.0084,
+        "7": -0.0056
+      },
+      "cohort": "new"
+    },
+    {
+      "command": "python benchmarks/qbx.py --omit-run 1 --json",
+      "n": 7,
+      "delta": 0.0014,
+      "median": 0.0,
+      "wins": 3,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": -0.0032,
+        "2": 0.0015,
+        "3": 0.0,
+        "4": 0.0089,
+        "5": -0.0002,
+        "6": 0.0084,
+        "7": -0.0056
+      },
+      "cohort": "new"
+    },
+    {
+      "command": "python benchmarks/qbx.py --omit-run 1 --omit-run 4 --json",
+      "n": 6,
+      "delta": 0.00015,
+      "median": -0.0001,
+      "wins": 2,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": -0.0032,
+        "2": 0.0015,
+        "3": 0.0,
+        "5": -0.0002,
+        "6": 0.0084,
+        "7": -0.0056
+      },
+      "cohort": "new"
+    },
+    {
+      "command": "python benchmarks/qbx.py --omit-run 1 --omit-run 4 --omit-run 6 --json",
+      "n": 5,
+      "delta": -0.0015,
+      "median": -0.0002,
+      "wins": 1,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": -0.0032,
+        "2": 0.0015,
+        "3": 0.0,
+        "5": -0.0002,
+        "7": -0.0056
+      },
+      "cohort": "new"
+    },
+    {
+      "command": "python benchmarks/qbx.py --cohort same --json",
+      "n": 8,
+      "delta": 0.001175,
+      "median": 0.0002,
+      "wins": 4,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": 0.0004,
+        "1": 0.0032,
+        "2": 0.0147,
+        "3": 0.0,
+        "4": 0.0009,
+        "5": -0.0014,
+        "6": -0.0031,
+        "7": -0.0053
+      },
+      "cohort": "same"
+    },
+    {
+      "command": "python benchmarks/qbx.py --cohort same --omit-run 2 --json",
+      "n": 7,
+      "delta": -0.0007571429,
+      "median": 0.0,
+      "wins": 3,
+      "losses": 3,
+      "ties": 1,
+      "paired_ic_delta": {
+        "0": 0.0004,
+        "1": 0.0032,
+        "3": 0.0,
+        "4": 0.0009,
+        "5": -0.0014,
+        "6": -0.0031,
+        "7": -0.0053
+      },
+      "cohort": "same"
+    }
+  ],
+  "latency": [
+    {
+      "command": "python benchmarks/latency.py --json",
+      "target_log_bp": 0.7499681267,
+      "entry_price": 100.001,
+      "exit_price": 100.007,
+      "entry_time_ms": 4.0,
+      "exit_time_ms": 204.0,
+      "gross_bp": 0.5999940001,
+      "fee_bp": 0.0,
+      "net_bp": 0.5999940001
+    },
+    {
+      "command": "python benchmarks/latency.py --latency-ms 100 --json",
+      "target_log_bp": 0.7499681267,
+      "entry_price": 100.008,
+      "exit_price": 99.999,
+      "entry_time_ms": 100.0,
+      "exit_time_ms": 300.0,
+      "gross_bp": -0.8999280058,
+      "fee_bp": 0.0,
+      "net_bp": -0.8999280058
+    },
+    {
+      "command": "python benchmarks/latency.py --fee-bps 1 --json",
+      "target_log_bp": 0.7499681267,
+      "entry_price": 100.001,
+      "exit_price": 100.007,
+      "entry_time_ms": 4.0,
+      "exit_time_ms": 204.0,
+      "gross_bp": 0.5999940001,
+      "fee_bp": 2.0000599994,
+      "net_bp": -1.4000659993
+    },
+    {
+      "command": "python benchmarks/latency.py --spread-multiplier 10 --json",
+      "target_log_bp": 0.2999805013,
+      "entry_price": 100.01,
+      "exit_price": 99.998,
+      "entry_time_ms": 4.0,
+      "exit_time_ms": 204.0,
+      "gross_bp": -1.199880012,
+      "fee_bp": 0.0,
+      "net_bp": -1.199880012
+    }
+  ],
+  "execution": [
+    {
+      "command": "python benchmarks/execution.py --json",
+      "grpo_better_orders": 11,
+      "difference_sum": 0.386,
+      "top3_difference_sum": 0.5515,
+      "other_difference_sum": -0.1655,
+      "grpo_over_rloo_total_cost_pct": 12.6368647223,
+      "costs": [
+        3.0545551328,
+        3.4405551328
+      ]
+    },
+    {
+      "command": "python benchmarks/execution.py --scales 1,1,1 --json",
+      "grpo_better_orders": 2,
+      "grpo_over_desk_cost_pct": 21.4162115609,
+      "costs": [
+        14.0075,
+        17.0073758344
+      ],
+      "theta": [
+        2.0,
+        1.0000206945
+      ]
+    },
+    {
+      "command": "python benchmarks/execution.py --scales 1,1,20 --json",
+      "grpo_better_orders": 2,
+      "grpo_over_desk_cost_pct": 759.0430749065,
+      "costs": [
+        37.3731818182,
+        321.0517302813
+      ],
+      "theta": [
+        4.5909090909,
+        1.0000206945
+      ]
+    },
+    {
+      "command": "python benchmarks/execution.py --scales 1,20,1 --json",
+      "grpo_better_orders": 2,
+      "grpo_over_desk_cost_pct": 2.4568604177,
+      "costs": [
+        16.6459090909,
+        17.0548758425
+      ],
+      "theta": [
+        1.1363636364,
+        1.0000206945
+      ]
+    }
+  ],
+  "risk": [
+    {
+      "command": "python benchmarks/risk.py --json",
+      "coverage": 0.95,
+      "gated_certificate_breach_rate": 0.0,
+      "gated_loss_budget_breach_rate": 0.05,
+      "mean_gated_risky_weight": 0.5,
+      "stress": 0.0,
+      "calm": 1.0
+    },
+    {
+      "command": "python benchmarks/risk.py --alpha 0.01 --json",
+      "coverage": 1.0,
+      "gated_certificate_breach_rate": 0.0,
+      "gated_loss_budget_breach_rate": 0.0,
+      "mean_gated_risky_weight": 0.48125,
+      "stress": 1.0,
+      "calm": 1.0
+    },
+    {
+      "command": "python benchmarks/risk.py --alpha 0.01 --pooled --json",
+      "coverage": 1.0,
+      "gated_certificate_breach_rate": 0.0,
+      "gated_loss_budget_breach_rate": 0.0,
+      "mean_gated_risky_weight": 0.125,
+      "stress": 1.0,
+      "calm": 1.0
+    },
+    {
+      "command": "python benchmarks/risk.py --test-scale 2 --json",
+      "coverage": 0.0,
+      "gated_certificate_breach_rate": 0.0,
+      "gated_loss_budget_breach_rate": 1.0,
+      "mean_gated_risky_weight": 0.5,
+      "stress": 0.0,
+      "calm": 0.0
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("results").textContent);
+const book={
+ qbx:{name:"因子搜尋", title:"拿掉最好的一對，平均領先還在嗎？", paper:"2612.10760v1", ref:"QBX · 表 7、11",
+   choices:["未見股票","移除 1","移除 1、4","移除 1、4、6","原股票","原股票移除 2"],
+   source:"表 11 提供八對最終策略的排名 IC。作者的主比較是未見股票，表 7 的 95% 區間為 −0.0023 至 +0.0102，包含零。",
+   limit:"只要移除任一對後平均差不再為正，領先就依賴單次結果。這種事後檢查無法替代共用交易日的區塊重抽樣。"},
+ latency:{name:"成交延遲", title:"方向猜對了，成交還能賺嗎？", paper:"2611.14117v1", ref:"訂單流 · 表 9",
+   choices:["4 ms · 零費用","延遲至 100 ms","每邊收 1 bp","價差放大 10 倍"],
+   source:"表 9 報告 H100 最快設定的推論中位數為 4.0 ms，吞吐量為每秒 247 筆。這不包括傳輸、排隊與送單。圖中用合成掛單簿的量差產生訊號。",
+   limit:"若目標方向正確，按實際買賣價扣費卻不賺，方向正確就不足以支持這筆交易。要評估模型，仍需帶時間戳的預測和真實成交。"},
+ execution:{name:"執行成本",title:"多數訂單省錢，整批也省嗎？",paper:"2612.09851v1",ref:"GRPO · 表 5、9",
+   choices:["原表 16 筆","三筆同尺度","放大第三筆 ×20","放大第二筆 ×20"],
+   source:"表 5、9 提供 16 筆訂單參數及兩種訓練結果。合計值用已四捨五入的欄位重建。三筆對照另用論文的二次成本模型，不沿用這 16 筆訂單。",
+   limit:"要支持整批省錢，需在相同訂單集合與成本定義下看到總成本下降。逐筆改善的數量沒有計入每筆損失的大小。"},
+ risk:{name:"風控覆蓋",title:"整體達標，壓力期也受保護嗎？",paper:"2611.14699v1",ref:"Gated-CSRC · 表 10",
+   choices:["目標 90%","目標 99%","99% · 全部合併","90% · 衝擊加倍"],
+   source:"表 10 的 1,256 個配對交易日中，Raw PPO 有 51 天違反指定風控證書，Gated-CSRC 為 0 天。這是證書檢查，沒有統計實際虧損天數。",
+   limit:"若整體達標、壓力組卻低於目標，就不能把整體結果套到每一組。若證書合規時損失仍超預算，也不能把合規當成損失上限。"}
+};
+const ink="#006d62",rust="#ad4a27",navy="#355970";
+const fmt=(x,n=3)=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(n);
+const pct=x=>Number((100*x).toFixed(3))+"%";
+function button(text,index,action,box){
+  const el=document.createElement("button");
+  el.textContent=text;el.onclick=()=>action(index);box.append(el);return el;
+}
+function active(box,i){Array.from(box.children).forEach((b,j)=>b.setAttribute("aria-pressed",i===j))}
+function write(items){for(const [k,v] of Object.entries(items)) $(k).textContent=v}
+function plot(title,rows,low,high,caption) {
+  $("metric").textContent=title;$("plot").replaceChildren();$("caption").textContent=caption;
+  const zero=-100*low/(high-low);
+  for(const [name,val,label,color] of rows){
+    const bar=document.createElement("div"), track=document.createElement("div"),fill=document.createElement("span");
+    const left=document.createElement("span"),right=document.createElement("strong");
+    bar.className="bar"+(val===null?" disabled":"");track.className="track";track.setAttribute("aria-hidden","true");
+    left.textContent=name;right.textContent=label;track.style.setProperty("--zero",zero+"%");
+    const x=100*((val??0)-low)/(high-low);
+    fill.style.cssText="left:"+Math.min(x,zero)+"%;width:"+Math.abs(x-zero)+"%;background:"+color;
+    track.append(fill);bar.append(left,track,right);$("plot").append(bar);
+  }
+}
+function render(key,i){
+ const t=book[key],s=data[key][i];
+ active($("cases"),i);
+ const paper=key==="qbx"||key==="execution"&&!i;
+ $("status").classList.toggle("sim",!paper);$("big").className="";
+ write({question:t.title,source:t.source,boundary:t.limit,cmd:s.command,paper:t.ref+" ↗",
+   status:paper?(i===0||key==="qbx"&&i===4?"原表重算":"原表敏感度檢查"):"合成對照"});
+ $("paper").href="https://arxiv.org/html/"+t.paper;
+ $("guide").href="https://github.com/sou350121/Trading-Handbook/blob/main/benchmarks/"+key+".md";
+ if(key==="qbx"){
+   const v=s.paired_ic_delta;
+   const rows=Array.from({length:8},(_,j)=>["第 "+j+" 對",v[j]??null,v[j]===undefined?"已移除":fmt(v[j],4),v[j]<0?rust:ink]);
+   plot("每對排名 IC 差　·　QBX − Free",rows,-.008,.020,"零線右側為 QBX 較高，左側為 Free 較高。陰影代表兩邊一起移除。");
+   write({eyebrow:(s.cohort==="new"?"未見股票":"原股票，較晚期間")+" · "+s.n+" 對平均 IC 差",big:fmt(s.delta,7),
+     secondary:s.wins+" 勝　"+s.ties+" 平　"+s.losses+" 負　｜　中位差 "+fmt(s.median,5),
+     finding:["平均領先，八對中只贏四對。","移除最大正差，仍有微小領先。","拿掉兩對，領先接近零。","移除三對後，平均差轉負。","同樣四勝，領先幅度更小。","移除一對，排名就翻轉。"][i],
+     why:i<4?"這一組只包含四檔未見股票。刪除是事後的敏感度檢查，正式結論仍須保留全部八對。":"這一組測試原來八檔股票在較晚期間的表現。和未見股票回答不同問題。"});
+   if(s.delta<0)$("big").className="negative";
+ }else if(key==="latency"){
+   const row=(label,x)=>[label,x,fmt(x,4),x<0?rust:ink];
+   plot("買入後持有 200 ms　·　相對入場金額的 bp",[row("價差後毛利",s.gross_bp),row("兩邊費用",-s.fee_bp),row("淨收益",s.net_bp)],-2.1,1,
+     "第 "+s.entry_time_ms+" ms 以賣價 "+s.entry_price.toFixed(3)+" 買入，第 "+s.exit_time_ms+" ms 以買價 "+s.exit_price.toFixed(3)+" 賣出。1 bp = 0.01%。");
+   write({eyebrow:"合成報價 · 這一筆的淨收益",big:fmt(s.net_bp,4)+" bp",secondary:"訊號方向向上　｜　目標微價格 "+fmt(s.target_log_bp,4)+" log-bp",
+     finding:["這筆交易在零費用時有微利。","預測目標仍上漲，入場卻晚了。","雙邊費用吃掉價差後毛利。","買入更貴，賣出也更便宜。"][i],
+     why:"目標固定看訊號後 200 ms。交易從成交後才開始持有 200 ms。放大價差也會改變微價格，這裡沒有把相關係數換算成收益。"});
+   if(s.net_bp<0)$("big").className="negative";
+ }else if(key==="execution"){
+   const baseline=i?"總成本最優":"RLOO", gap=i?s.grpo_over_desk_cost_pct:s.grpo_over_rloo_total_cost_pct;
+   plot("整批成本　·　模型單位",s.costs.map((v,j)=>[j?"GRPO":baseline,v,v.toFixed(4),j?rust:navy]),0,Math.max(...s.costs)*1.05,
+    i?"三筆的個別最適點固定為 0、1、5。總成本最優位置 "+s.theta[0].toFixed(4)+"，逐單正規化的平衡位置 "+s.theta[1].toFixed(4)+"。":"三筆最大惡化合計 "+fmt(s.top3_difference_sum,4)+"，其他十三筆合計 "+fmt(s.other_difference_sum,4)+"，總差 "+fmt(s.difference_sum,4)+"。");
+   write({eyebrow:i?"三筆示例 · GRPO 相對總成本最優":"16 筆原表 · GRPO 相對 RLOO 的總成本",big:fmt(gap,2)+"%",
+    secondary:"GRPO 改善 "+s.grpo_better_orders+" / "+(i?3:16)+" 筆　｜　成本越低越好",
+    finding:["贏了多數，總成本反而上升。","即使尺度相同，兩種目標也有差距。","放大離群訂單，代價急升。","同樣放大二十倍，差距小得多。"][i],
+    why:i?"這三筆比較共享一個控制參數。逐單正規化抵銷成本尺度，總成本最優解卻會往代價大的訂單移動。":"比較兩個方法時，理想成本相同。把超額成本加回理想成本後才算整批增幅。此處未重跑訓練或推算實盤美元。"});
+   $("big").className="negative";
+ }else{
+   plot("預測集合覆蓋率　·　同一批 200 筆評估",[
+     ["全部",s.coverage,pct(s.coverage),navy],["平穩 190 筆",s.calm,pct(s.calm),ink],["壓力 10 筆",s.stress,pct(s.stress),rust]],0,1,
+     "另有 200 筆資料只用於校準。壓力樣本不足時會回退到合併校準。各列以該組筆數作分母。");
+   write({eyebrow:"合成情境 · 調整後虧損超預算比例",big:pct(s.gated_loss_budget_breach_rate),
+    secondary:"證書違規 "+pct(s.gated_certificate_breach_rate)+"　｜　平均風險持倉 "+pct(s.mean_gated_risky_weight),
+    finding:["整體達標，十筆壓力樣本全漏。","提高覆蓋目標，這批壓力樣本被涵蓋。","同樣全覆蓋，持倉卻降到八分之一。","校準不變，衝擊加倍就失效。"][i],
+    why:"證書檢查的是集合之內的最壞情況。把校準目標、各組實際覆蓋與最終虧損分開看，才知道風控保護到哪裡。"});
+   if(s.gated_loss_budget_breach_rate)$("big").className="negative";
+ }
+}
+const tabs=document.querySelector(".tabs"),keys=Object.keys(book);
+function select(i){
+ const key=keys[i], box=$("cases");active(tabs,i);box.replaceChildren();
+ book[key].choices.forEach((label,j)=>button(label,j,k=>render(key,k),box));render(key,0);
+}
+keys.forEach((key,i)=>{
+  const b=button(book[key].name,i,select,tabs),n=document.createElement("i");
+  n.textContent="0"+(i+1);b.prepend(n);
+});
+if (keys.every(k=>data[k]?.length===book[k].choices.length)){
+ document.querySelector("main").hidden=false;select(0);
+}
+</script>
+</html>

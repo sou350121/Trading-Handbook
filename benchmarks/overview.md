@@ -85,4 +85,4 @@ python benchmarks/cost_replay.py ../my.csv --bps 12 --borrow 50 --html ../my-lab
 
 **什麼會推翻結論？** 先寫下要比較的指標、樣本外期間、可交易股票池與費率範圍。若排名在合理費率內互換，就撤回「領先對費率穩健」的判斷。若改變費率會改變下單、借券有上限、或成交衝擊隨規模變化，固定成交帳本無法回答容量問題，要重跑[執行模型](../guides/market-microstructure.md)。四天的例子只夠驗算，無法判定統計顯著性。
 
-[回到研究問題](../README.md) · [更多評測基準](../foundations/evaluation-benchmarks/overview.md) · [檢視算例測試](test_cost_replay.py)
+[交易研究實驗室 · 四篇論文的對照實驗](lab.md) · [回到研究問題](../README.md) · [更多評測基準](../foundations/evaluation-benchmarks/overview.md) · [檢視算例測試](test_cost_replay.py)

@@ -7,7 +7,13 @@
 
 這本手冊寫給做過回測或實盤的量化研究員與機器學習工程師。你可以對照不同論文採用的資料、基準與交易假設，找出值得重跑的實驗。
 
-**[方法目錄](foundations/overview.md) · [策略取捨](crossing/overview.md) · [深度綜述](guides/overview.md) · [證據與勘誤](cheat-sheet/evidence-notes.md)**
+**[交易研究實驗室](benchmarks/lab.md) · [方法目錄](foundations/overview.md) · [策略取捨](crossing/overview.md) · [深度綜述](guides/overview.md) · [證據與勘誤](cheat-sheet/evidence-notes.md)**
+
+## 先試一個會翻轉的結果
+
+同一批 16 筆訂單，GRPO 改善了 11 筆。你會換掉原來的執行器嗎？[把成本加回去](benchmarks/execution.md)，會發現三筆惡化就抵銷了其他訂單的節省。這是按論文原表重建的模型成本。
+
+[開啟四篇論文的 18 組對照](benchmarks/lab.md)　也可以從自己的問題進入，試著改變 [QBX 的搜尋配對](benchmarks/qbx.md)、[訂單流的成交延遲](benchmarks/latency.md)或[風控的覆蓋目標](benchmarks/risk.md)。每組都有重算命令，原表與合成案例分開標記。
 
 <a name="先看這幾篇30-分鐘建立框架"></a>
 <a name="從研究問題走到最小驗證"></a>
