@@ -30,4 +30,4 @@
 - [2026-W31](./2026-W31.md)
 - [2026-W30](./2026-W30.md)
 
-_索引由 `scripts/pulsar/journal_radar.py` 維護 · 更新於 2026-12-29 02:55 UTC._
+_索引由 `scripts/pulsar/journal_radar.py` 維護 · 更新於 2027-01-02 07:04 UTC._

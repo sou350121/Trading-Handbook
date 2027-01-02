@@ -37,6 +37,7 @@ _RL 交易框架（學術系主流基線）_
 
 ## nautechsystems/nautilus_trader
 _事件驅動生產級交易引擎_
+- **[#4876](https://github.com/nautechsystems/nautilus_trader/issues/4876)**（open · 26💬 · 執行 · 2026-W53） — Polymarket 成交 provisional、斷線漏播→registry+REST 終態為權威，更正發 OrderFillVoided
 - **[#190](https://github.com/nautechsystems/nautilus_trader/issues/190)**（closed · 25💬 · API坑 · 2026-W30） — 坑：ccxt.pro 部分交易所 data checksum 邏輯仍為 TODO 且 live trading 穩定性未驗證。結論：目前仍有些東西要 work out，尚未有明確的 live trading 成功報告。
 - **[#333](https://github.com/nautechsystems/nautilus_trader/issues/333)**（closed · 25💬 · 性能 · 2026-W30） — 坑：用 trade history 回測時 DataFrame size 變 unmanageable。解法：改用 Arctic 或 parquet(file system) with s3 來處理 scalability and maintenance，避免直接用 Dask。
 
